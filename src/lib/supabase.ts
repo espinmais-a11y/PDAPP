@@ -18,21 +18,31 @@ import {
   getDoc
 } from 'firebase/firestore';
 
-// Fallback configuration using real environment variables if provided
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDummyKey-ForSandboxUseOnly-123",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "pd-manutencao.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "pd-manutencao",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "pd-manutencao.appspot.com",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "12345678",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:12345678:web:abcdef"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || ''
 };
 
-const isDummyConfig = !import.meta.env.VITE_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY.includes('DummyKey');
+const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.projectId &&
+  !firebaseConfig.apiKey.includes('DummyKey')
+);
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
+export const db = app ? getFirestore(app) : null;
+
+const generateLocalId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+};
 
 // Data flow synchronization helpers
 const syncToFirestoreAndLocal = async (col: string, id: string, data: any, operation: 'set' | 'update' | 'delete') => {
@@ -52,6 +62,10 @@ const syncToFirestoreAndLocal = async (col: string, id: string, data: any, opera
   }
   localStorage.setItem(localKey, JSON.stringify(localData));
 
+  if (!db) {
+    return;
+  }
+
   try {
     const docRef = doc(db, col, id);
     if (operation === 'set') {
@@ -63,7 +77,7 @@ const syncToFirestoreAndLocal = async (col: string, id: string, data: any, opera
     }
   } catch (err: any) {
     console.error(`[FirebaseSync] Firestore write failed for ${col}/${id}:`, err);
-    if (!isDummyConfig) {
+    if (isFirebaseConfigured) {
       if (col === 'admin_settings') {
         console.warn(`[FirebaseSync] Sourcing fallback local for admin_settings due to cloud sync restrictions.`);
         return;
@@ -76,6 +90,14 @@ const syncToFirestoreAndLocal = async (col: string, id: string, data: any, opera
 
 const fetchColData = async (col: string): Promise<any[]> => {
   const localKey = `fs_${col}`;
+  if (!db) {
+    try {
+      return JSON.parse(localStorage.getItem(localKey) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
   try {
     const querySnapshot = await getDocs(collection(db, col));
     const cloudData: any[] = [];
@@ -371,11 +393,14 @@ const seedInitialDataIfNeeded = () => {
       const items = JSON.parse(storedChecklist);
       if (items.some((i: any) => i.id === 'chk1' || !i.id.startsWith('chk_p20_'))) {
         localStorage.removeItem(checkKey);
-        items.forEach(async (it: any) => {
-          try {
-            await deleteDoc(doc(db, 'preventive_checklist_items', it.id));
-          } catch(e) {}
-        });
+        if (db) {
+          const firestoreDb = db;
+          items.forEach(async (it: any) => {
+            try {
+              await deleteDoc(doc(firestoreDb, 'preventive_checklist_items', it.id));
+            } catch(e) {}
+          });
+        }
       }
     } catch (e) {}
   }
@@ -384,11 +409,14 @@ const seedInitialDataIfNeeded = () => {
     const key = `fs_${col}`;
     if (!localStorage.getItem(key) || JSON.parse(localStorage.getItem(key) || '[]').length === 0) {
       localStorage.setItem(key, JSON.stringify(items));
-      items.forEach(async (item: any) => {
-        try {
-          await setDoc(doc(db, col, item.id), item);
-        } catch (e) {}
-      });
+      if (db) {
+        const firestoreDb = db;
+        items.forEach(async (item: any) => {
+          try {
+            await setDoc(doc(firestoreDb, col, item.id), item);
+          } catch (e) {}
+        });
+      }
     } else if (col === 'customers') {
       try {
         const existing = JSON.parse(localStorage.getItem(key) || '[]');
@@ -398,7 +426,9 @@ const seedInitialDataIfNeeded = () => {
           if (pdItem) {
             existing.push(pdItem);
             localStorage.setItem(key, JSON.stringify(existing));
-            setDoc(doc(db, 'customers', 'c-pd'), pdItem).catch(() => {});
+            if (db) {
+              setDoc(doc(db, 'customers', 'c-pd'), pdItem).catch(() => {});
+            }
           }
         }
       } catch (e) {}
@@ -504,7 +534,7 @@ class QueryBuilder {
       if (this.pendingAction === 'insert') {
         const results: any[] = [];
         for (const row of this.pendingPayload) {
-          const id = row.id || doc(collection(db, this.col)).id;
+          const id = row.id || (db ? doc(collection(db, this.col)).id : generateLocalId());
           const completeRow = {
             ...row,
             id,
@@ -524,7 +554,7 @@ class QueryBuilder {
             if (this.col === 'admin_settings' && row.key) {
               id = row.key;
             } else {
-              id = doc(collection(db, this.col)).id;
+              id = db ? doc(collection(db, this.col)).id : generateLocalId();
             }
           }
           const completeRow = {
@@ -545,26 +575,33 @@ class QueryBuilder {
         const docId = idFilter.value;
         const localKey = `fs_${this.col}`;
         let singleData: any = null;
-        try {
-          const docSnap = await getDoc(doc(db, this.col, docId));
-          if (docSnap.exists()) {
-            singleData = { ...docSnap.data(), id: docSnap.id };
-            let localCache: any[] = [];
-            try {
-              localCache = JSON.parse(localStorage.getItem(localKey) || '[]');
-            } catch (e) {}
-            localCache = localCache.filter((x: any) => x.id !== docId);
-            localCache.push(singleData);
-            localStorage.setItem(localKey, JSON.stringify(localCache));
-          }
-        } catch (err: any) {
-          console.warn(`[FirebaseSync] Single doc fetch failed for ${this.col}/${docId}:`, err);
+        if (!db) {
           try {
             const localCache = JSON.parse(localStorage.getItem(localKey) || '[]');
             singleData = localCache.find((x: any) => String(x.id).toLowerCase() === String(docId).toLowerCase()) || null;
           } catch (e) {}
-          if (!isDummyConfig && (err.code === 'permission-denied' || err.message?.includes('permission') || err.message?.includes('key'))) {
-            console.warn(`[FirebaseSync] Permission denied or config restricted for single doc fetch in ${this.col}/${docId}. Falling back to cached local data.`);
+        } else {
+          try {
+            const docSnap = await getDoc(doc(db, this.col, docId));
+            if (docSnap.exists()) {
+              singleData = { ...docSnap.data(), id: docSnap.id };
+              let localCache: any[] = [];
+              try {
+                localCache = JSON.parse(localStorage.getItem(localKey) || '[]');
+              } catch (e) {}
+              localCache = localCache.filter((x: any) => x.id !== docId);
+              localCache.push(singleData);
+              localStorage.setItem(localKey, JSON.stringify(localCache));
+            }
+          } catch (err: any) {
+            console.warn(`[FirebaseSync] Single doc fetch failed for ${this.col}/${docId}:`, err);
+            try {
+              const localCache = JSON.parse(localStorage.getItem(localKey) || '[]');
+              singleData = localCache.find((x: any) => String(x.id).toLowerCase() === String(docId).toLowerCase()) || null;
+            } catch (e) {}
+            if (isFirebaseConfigured && (err.code === 'permission-denied' || err.message?.includes('permission') || err.message?.includes('key'))) {
+              console.warn(`[FirebaseSync] Permission denied or config restricted for single doc fetch in ${this.col}/${docId}. Falling back to cached local data.`);
+            }
           }
         }
         data = singleData ? [singleData] : [];
@@ -697,6 +734,28 @@ const normalizeUser = (fbUser: any) => {
   };
 };
 
+const LOCAL_AUTH_USERS_KEY = 'pd_local_auth_users';
+const LOCAL_AUTH_SESSION_KEY = 'pd_local_auth_session';
+const localAuthListeners = new Set<(event: string, session: any) => void>();
+
+const getLocalSessionUser = () => {
+  try {
+    const raw = localStorage.getItem(LOCAL_AUTH_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+const notifyLocalAuthListeners = (event: string, user: any) => {
+  const session = user ? { user: normalizeUser(user) } : null;
+  localAuthListeners.forEach((cb) => {
+    try {
+      cb(event, session);
+    } catch (e) {}
+  });
+};
+
 export const supabase = {
   from(colName: string) {
     return new QueryBuilder(colName);
@@ -704,6 +763,15 @@ export const supabase = {
   storage: storageChannels,
   auth: {
     async getSession() {
+      if (!auth) {
+        const localUser = getLocalSessionUser();
+        return {
+          data: {
+            session: localUser ? { user: normalizeUser(localUser) } : null
+          },
+          error: null
+        };
+      }
       const fbUser = auth.currentUser;
       return {
         data: {
@@ -713,6 +781,28 @@ export const supabase = {
       };
     },
     async signInWithPassword({ email, password }: any) {
+      if (!auth) {
+        const emailLower = String(email || '').trim().toLowerCase();
+        let users: any[] = [];
+        try {
+          users = JSON.parse(localStorage.getItem(LOCAL_AUTH_USERS_KEY) || '[]');
+        } catch (e) {}
+        const found = users.find((u: any) => u.email === emailLower && u.password === password);
+        if (!found) {
+          return {
+            data: { user: null },
+            error: { code: 'auth/invalid-credential', message: 'auth/invalid-credential' }
+          };
+        }
+        const sessionUser = { uid: found.uid, email: found.email, displayName: found.displayName };
+        localStorage.setItem(LOCAL_AUTH_SESSION_KEY, JSON.stringify(sessionUser));
+        notifyLocalAuthListeners('SIGNED_IN', sessionUser);
+        return {
+          data: { user: normalizeUser(sessionUser) },
+          error: null
+        };
+      }
+
       try {
         const credential = await signInWithEmailAndPassword(auth, email, password);
         return {
@@ -724,6 +814,59 @@ export const supabase = {
       }
     },
     async signUp({ email, password, options }: any) {
+      if (!auth) {
+        const emailLower = String(email || '').trim().toLowerCase();
+        if (!password || String(password).length < 6) {
+          return {
+            data: { user: null },
+            error: { code: 'auth/weak-password', message: 'Password should be at least 6 characters' }
+          };
+        }
+        let users: any[] = [];
+        try {
+          users = JSON.parse(localStorage.getItem(LOCAL_AUTH_USERS_KEY) || '[]');
+        } catch (e) {}
+        if (users.some((u: any) => u.email === emailLower)) {
+          return {
+            data: { user: null },
+            error: { code: 'auth/email-already-in-use', message: 'auth/email-already-in-use' }
+          };
+        }
+
+        const uid = `local_${generateLocalId()}`;
+        const displayName = options?.data?.full_name || emailLower.split('@')[0];
+        const newUser = { uid, email: emailLower, displayName, password };
+        users.push(newUser);
+        localStorage.setItem(LOCAL_AUTH_USERS_KEY, JSON.stringify(users));
+
+        let role = 'Customer';
+        let is_approved = false;
+        if (['raoniespin@gmail.com', 'raopniespin@gmail.com', 'espin.mais@gmail.com'].includes(emailLower)) {
+          role = 'Admin';
+          is_approved = true;
+        }
+
+        const userProfile = {
+          id: uid,
+          full_name: displayName,
+          email: emailLower,
+          role,
+          is_approved,
+          avatar_url: null,
+          created_at: new Date().toISOString()
+        };
+
+        await syncToFirestoreAndLocal('profiles', uid, userProfile, 'set');
+        const sessionUser = { uid, email: emailLower, displayName };
+        localStorage.setItem(LOCAL_AUTH_SESSION_KEY, JSON.stringify(sessionUser));
+        notifyLocalAuthListeners('SIGNED_IN', sessionUser);
+
+        return {
+          data: { user: normalizeUser(sessionUser) },
+          error: null
+        };
+      }
+
       try {
         const credential = await createUserWithEmailAndPassword(auth, email, password);
         const user = credential.user;
@@ -759,10 +902,32 @@ export const supabase = {
       }
     },
     async signOut() {
+      if (!auth) {
+        localStorage.removeItem(LOCAL_AUTH_SESSION_KEY);
+        notifyLocalAuthListeners('SIGNED_OUT', null);
+        return { error: null };
+      }
       await fbSignOut(auth);
       return { error: null };
     },
     onAuthStateChange(callback: (event: string, session: any) => void) {
+      if (!auth) {
+        localAuthListeners.add(callback);
+        queueMicrotask(() => {
+          const localUser = getLocalSessionUser();
+          const session = localUser ? { user: normalizeUser(localUser) } : null;
+          callback('INITIAL_SESSION', session);
+        });
+        return {
+          data: {
+            subscription: {
+              unsubscribe: () => {
+                localAuthListeners.delete(callback);
+              }
+            }
+          }
+        };
+      }
       const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
         const session = fbUser ? { user: normalizeUser(fbUser) } : null;
         callback('SIGNED_IN_OR_OUT', session);
