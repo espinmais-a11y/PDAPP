@@ -6,8 +6,8 @@ export function ProtectedRoute({ requireApproval = true }: { requireApproval?: b
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#121414] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#caf300]"></div>
+      <div className="min-h-screen bg-[#f4f5f2] dark:bg-[#121414] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#4d6600] dark:border-[#caf300]"></div>
       </div>
     );
   }

@@ -565,13 +565,13 @@ export function Estoque() {
     <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
       
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 py-2 border-b border-[#333535]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 py-2 border-b border-[#d4d8cd] dark:border-[#333535]">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white uppercase flex items-center gap-3">
-            <Boxes className="text-[#caf300]" size={32} />
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase flex items-center gap-3">
+            <Boxes className="text-[#4d6600] dark:text-[#caf300]" size={32} />
             Controle de Estoque
           </h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest leading-relaxed mt-0.5">
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest leading-relaxed mt-0.5">
             Registro estruturado de entradas de materiais via NF e acompanhamento de saídas automatizadas
           </p>
         </div>
@@ -580,7 +580,7 @@ export function Estoque() {
           <button
             onClick={fetchData}
             title="Sincronizar dados"
-            className="p-3 border border-[#444932] bg-[#1e2020] text-white hover:text-[#caf300] transition-colors rounded-xl flex items-center justify-center bg-[#282a2b]"
+            className="p-3 border border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] text-[#141714] dark:text-white hover:text-[#4d6600] dark:hover:text-[#caf300] transition-colors rounded-xl flex items-center justify-center"
           >
             <RefreshCw size={16} className={clsx(loading && "animate-spin")} />
           </button>
@@ -592,7 +592,7 @@ export function Estoque() {
                 "px-5 py-3 font-black text-xs tracking-widest flex items-center gap-2 rounded-xl transition-all shadow-lg",
                 activeTab === 'catalog'
                   ? "bg-[#caf300] text-[#121414] hover:brightness-110"
-                  : "bg-[#282a2b] hover:bg-[#333535] border border-[#444932] text-[#caf300]"
+                  : "bg-[#eaede7] dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] border border-[#d4d8cd] dark:border-[#444932] text-[#4d6600] dark:text-[#caf300]"
               )}
             >
               <Plus size={16} /> CADASTRAR NOVO SKU
@@ -603,15 +603,15 @@ export function Estoque() {
 
       {/* Success/Error displays */}
       {error && (
-        <div className="p-4 bg-red-950/80 border-2 border-red-500 rounded-xl flex items-center gap-3 text-red-200 text-xs animate-bounce font-medium">
-          <AlertTriangle className="shrink-0 text-red-400" size={18} />
+        <div className="p-4 bg-red-50 dark:bg-red-950/80 border-2 border-red-400 dark:border-red-500 rounded-xl flex items-center gap-3 text-red-700 dark:text-red-200 text-xs animate-bounce font-medium">
+          <AlertTriangle className="shrink-0 text-red-600 dark:text-red-400" size={18} />
           <span>{error}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="p-4 bg-emerald-950/80 border-2 border-emerald-500 rounded-xl flex items-center gap-3 text-emerald-200 text-xs animate-pulse font-medium">
-          <Check className="shrink-0 text-emerald-400" size={18} />
+        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/80 border-2 border-emerald-400 dark:border-emerald-500 rounded-xl flex items-center gap-3 text-emerald-700 dark:text-emerald-200 text-xs animate-pulse font-medium">
+          <Check className="shrink-0 text-emerald-600 dark:text-emerald-400" size={18} />
           <span>{successMessage}</span>
         </div>
       )}
@@ -620,57 +620,57 @@ export function Estoque() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Total material stock quantity card */}
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl p-6 relative overflow-hidden group">
-          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-5 group-hover:scale-110 transition-transform">
-            <Boxes size={120} className="text-[#caf300]" />
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-6 relative overflow-hidden group shadow-sm dark:shadow-none">
+          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10 dark:opacity-5 group-hover:scale-110 transition-transform">
+            <Boxes size={120} className="text-[#4d6600] dark:text-[#caf300]" />
           </div>
-          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] tracking-widest uppercase">Saldo Total em Estoque</p>
-          <p className="text-3xl font-black text-white italic tracking-tight mt-2 font-['JetBrains_Mono']">
-            {totalPhysicalStock} <span className="text-xs not-italic font-bold text-[#c5c9ac] tracking-normal uppercase">Unidades</span>
+          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase">Saldo Total em Estoque</p>
+          <p className="text-3xl font-black text-[#141714] dark:text-white italic tracking-tight mt-2 font-['JetBrains_Mono']">
+            {totalPhysicalStock} <span className="text-xs not-italic font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-normal uppercase">Unidades</span>
           </p>
-          <div className="flex items-center gap-2 mt-4 text-[11px] text-[#c5c9ac]">
-            Valor estimado: <span className="font-bold text-[#caf300]">R$ {totalStockValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+          <div className="flex items-center gap-2 mt-4 text-[11px] text-[#4a5142] dark:text-[#c5c9ac]">
+            Valor estimado: <span className="font-bold text-[#4d6600] dark:text-[#caf300]">R$ {totalStockValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
           </div>
         </div>
 
         {/* Active Catalog SKUs count card */}
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl p-6 relative overflow-hidden group">
-          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-5">
-            <FileText size={120} className="text-white" />
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-6 relative overflow-hidden group shadow-sm dark:shadow-none">
+          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10 dark:opacity-5">
+            <FileText size={120} className="text-[#141714] dark:text-white" />
           </div>
-          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] tracking-widest uppercase">Códigos Ativos no Catálogo</p>
-          <p className="text-3xl font-black text-[#caf300] italic tracking-tight mt-2 font-['JetBrains_Mono']">
-            {totalItems} <span className="text-xs not-italic font-bold text-[#c5c9ac] tracking-normal uppercase">SKUs</span>
+          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase">Códigos Ativos no Catálogo</p>
+          <p className="text-3xl font-black text-[#4d6600] dark:text-[#caf300] italic tracking-tight mt-2 font-['JetBrains_Mono']">
+            {totalItems} <span className="text-xs not-italic font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-normal uppercase">SKUs</span>
           </p>
-          <div className="flex items-center gap-2 mt-4 text-[11px] text-[#c5c9ac]">
-            Total de categorias: <span className="font-bold text-white">7 ativas</span>
+          <div className="flex items-center gap-2 mt-4 text-[11px] text-[#4a5142] dark:text-[#c5c9ac]">
+            Total de categorias: <span className="font-bold text-[#141714] dark:text-white">7 ativas</span>
           </div>
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl p-6 relative overflow-hidden group">
-          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-5">
-            <AlertTriangle size={120} className="text-red-400" />
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-6 relative overflow-hidden group shadow-sm dark:shadow-none">
+          <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10 dark:opacity-5">
+            <AlertTriangle size={120} className="text-red-500 dark:text-red-400" />
           </div>
-          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-red-400 tracking-widest uppercase">Estoque de Segurança Atingido</p>
-          <p className="text-3xl font-black text-white italic tracking-tight mt-2 font-['JetBrains_Mono']">
-            {lowStockCount} <span className="text-xs not-italic font-bold text-red-400 tracking-normal uppercase">Itens</span>
+          <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-red-600 dark:text-red-400 tracking-widest uppercase">Estoque de Segurança Atingido</p>
+          <p className="text-3xl font-black text-[#141714] dark:text-white italic tracking-tight mt-2 font-['JetBrains_Mono']">
+            {lowStockCount} <span className="text-xs not-italic font-bold text-red-600 dark:text-red-400 tracking-normal uppercase">Itens</span>
           </p>
-          <div className="flex items-center gap-2 mt-4 text-[11px] text-red-400">
+          <div className="flex items-center gap-2 mt-4 text-[11px] text-red-600 dark:text-red-400">
             Necessitam de novas compras urgentes
           </div>
         </div>
       </div>
 
       {/* Tabs selector */}
-      <div className="flex border-b border-[#444932]">
+      <div className="flex border-b border-[#d4d8cd] dark:border-[#444932] overflow-x-auto">
         <button
           onClick={() => setActiveTab('items')}
           className={clsx(
-            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all",
+            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all whitespace-nowrap",
             activeTab === 'items'
-              ? "border-[#caf300] text-[#caf300]"
-              : "border-transparent text-[#c5c9ac] hover:text-white"
+              ? "border-[#4d6600] dark:border-[#caf300] text-[#4d6600] dark:text-[#caf300]"
+              : "border-transparent text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
           )}
         >
           Inventário Atual (Saldos)
@@ -679,10 +679,10 @@ export function Estoque() {
         <button
           onClick={() => setActiveTab('catalog')}
           className={clsx(
-            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all flex items-center gap-2",
+            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all flex items-center gap-2 whitespace-nowrap",
             activeTab === 'catalog'
-              ? "border-[#caf300] text-[#caf300]"
-              : "border-transparent text-[#c5c9ac] hover:text-white"
+              ? "border-[#4d6600] dark:border-[#caf300] text-[#4d6600] dark:text-[#caf300]"
+              : "border-transparent text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
           )}
         >
           <Boxes size={14} /> Cadastro de Produtos (SKU)
@@ -691,10 +691,10 @@ export function Estoque() {
         <button
           onClick={() => setActiveTab('history')}
           className={clsx(
-            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all flex items-center gap-2",
+            "px-6 py-3 font-bold text-xs tracking-widest uppercase font-['JetBrains_Mono'] border-b-2 transition-all flex items-center gap-2 whitespace-nowrap",
             activeTab === 'history'
-              ? "border-[#caf300] text-[#caf300]"
-              : "border-transparent text-[#c5c9ac] hover:text-white"
+              ? "border-[#4d6600] dark:border-[#caf300] text-[#4d6600] dark:text-[#caf300]"
+              : "border-transparent text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
           )}
         >
           <History size={14} /> Log de Movimentações
@@ -703,18 +703,18 @@ export function Estoque() {
 
       {/* Tab: Items list (Balances) */}
       {activeTab === 'items' && (
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl overflow-hidden shadow-xl">
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden shadow-md dark:shadow-xl">
           
           {/* Filtering Rail */}
-          <div className="p-4 border-b border-[#444932] bg-[#282a2b] flex flex-col md:flex-row gap-3 items-center justify-between">
-            <div className="flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-3 py-2 w-full max-w-sm focus-within:border-[#caf300] transition-all">
-              <Search size={14} className="text-[#c5c9ac] mr-2" />
+          <div className="p-4 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex flex-col md:flex-row gap-3 items-center justify-between">
+            <div className="flex items-center bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-3 py-2 w-full max-w-sm focus-within:border-[#4d6600] dark:focus-within:border-[#caf300] transition-all">
+              <Search size={14} className="text-[#4a5142] dark:text-[#c5c9ac] mr-2" />
               <input 
                 type="text" 
                 placeholder="BUSCAR CÓDIGO, PEÇA OU CATEGORIA..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-transparent border-none focus:ring-0 text-xs text-white w-full uppercase font-bold outline-none" 
+                className="bg-transparent border-none focus:ring-0 text-xs text-[#141714] dark:text-white w-full uppercase font-bold outline-none placeholder-[#6b7361]/60 dark:placeholder-[#c5c9ac]/40" 
               />
             </div>
 
@@ -723,7 +723,7 @@ export function Estoque() {
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="bg-[#0c0f0f] border border-[#444932] text-xs font-bold text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
+                className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs font-bold text-[#141714] dark:text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
               >
                 <option value="ALL">Locais: Todos</option>
                 <option value="Estoque Geral">Estoque Geral</option>
@@ -735,7 +735,7 @@ export function Estoque() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-[#0c0f0f] border border-[#444932] text-xs font-bold text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
+                className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs font-bold text-[#141714] dark:text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
               >
                 <option value="ALL">Categoria: Todas</option>
                 {categories.map(cat => (
@@ -749,8 +749,8 @@ export function Estoque() {
                 className={clsx(
                   "text-xs font-bold font-['JetBrains_Mono'] px-3 py-2 rounded-xl border transition-all uppercase flex items-center gap-1.5",
                   showLowStockOnly 
-                    ? "bg-red-950/40 text-red-400 border-red-500" 
-                    : "bg-[#0c0f0f] text-[#c5c9ac] border-[#444932]"
+                    ? "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border-red-400 dark:border-red-500" 
+                    : "bg-[#f8f9f7] dark:bg-[#0c0f0f] text-[#4a5142] dark:text-[#c5c9ac] border-[#d4d8cd] dark:border-[#444932]"
                 )}
               >
                 🚨 Mínimo Atingido
@@ -760,18 +760,18 @@ export function Estoque() {
 
           <div className="overflow-x-auto">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-16 gap-3 text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
-                <Loader2 className="animate-spin text-[#caf300]" size={36} />
+              <div className="flex flex-col items-center justify-center py-16 gap-3 text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
+                <Loader2 className="animate-spin text-[#4d6600] dark:text-[#caf300]" size={36} />
                 <span>Carregando saldos em estoque...</span>
               </div>
             ) : filteredItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase">
+              <div className="flex flex-col items-center justify-center py-16 text-center text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase">
                 <span>Nenhum item cadastrado com os filtros correspondentes</span>
               </div>
             ) : (
               <table className="w-full text-left">
                 <thead>
-                  <tr className="bg-[#333535] text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#444932]">
+                  <tr className="bg-[#e2e5de] dark:bg-[#333535] text-[#4a5142] dark:text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                     <th className="px-6 py-4">Código</th>
                     <th className="px-6 py-4">Descrição</th>
                     <th className="px-6 py-4">Categoria / Localização</th>
@@ -782,52 +782,48 @@ export function Estoque() {
                     {isAdmin && <th className="px-6 py-4 text-right">Ações</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#444932]">
+                <tbody className="divide-y divide-[#d4d8cd] dark:divide-[#444932]">
                   {filteredItems.map((item) => {
                     const totalVal = item.quantity * item.unit_price;
                     
-                    // Rules:
-                    // 1. Saldo atual <= estoque mínimo => status "Comprar"
-                    // 2. Saldo atual <= estoque mínimo * 1.5 (ou seja, estoque mínimo representa pelo menos 2/3 do saldo atual) => status "Atenção"
-                    // 3. Caso contrário => status "OK"
                     let statusText = 'OK';
-                    let statusColorClass = 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40';
+                    let statusColorClass = 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40';
                     
                     if (item.quantity <= item.min_stock) {
                       statusText = 'Comprar';
-                      statusColorClass = 'bg-red-950 text-red-400 border border-red-500 animate-pulse';
+                      statusColorClass = 'bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-400 border border-red-400 dark:border-red-500 animate-pulse';
                     } else if (item.quantity <= item.min_stock * 1.5) {
                       statusText = 'Atenção';
-                      statusColorClass = 'bg-amber-950 text-amber-400 border border-amber-500/40';
+                      statusColorClass = 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-500/40';
                     }
 
                     return (
                       <tr 
                         key={item.id} 
                         className={clsx(
-                          "hover:bg-[#282a2b]/60 transition-colors duration-150 text-xs font-['JetBrains_Mono']",
-                          item.quantity === 0 && "opacity-60 bg-black/10"
+                          "hover:bg-[#f1f3ef] dark:hover:bg-[#282a2b]/60 transition-colors duration-150 text-xs font-['JetBrains_Mono']",
+                          item.quantity === 0 && "opacity-60 bg-black/5 dark:bg-black/10"
                         )}
                       >
-                        <td className="px-6 py-4 font-black text-white uppercase">{item.code}</td>
-                        <td className="px-6 py-4 text-[#e2e2e2] font-sans font-medium uppercase tracking-tight">{item.name}</td>
+                        <td className="px-6 py-4 font-black text-[#141714] dark:text-white uppercase">{item.code}</td>
+                        <td className="px-6 py-4 text-[#141714] dark:text-[#e2e2e2] font-sans font-medium uppercase tracking-tight">{item.name}</td>
                         <td className="px-6 py-4">
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="bg-[#0c0f0f] border border-[#444932] px-2 py-0.5 rounded text-[9px] text-[#c5c9ac] uppercase font-black">
+                            <span className="bg-[#f4f5f2] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] px-2 py-0.5 rounded text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase font-black">
                               {item.category}
                             </span>
-                            <span className="text-[#c5c9ac] text-[10px] flex items-center gap-1">
+                            <span className="text-[#4a5142] dark:text-[#c5c9ac] text-[10px] flex items-center gap-1">
                               <MapPin size={10} />
                               {item.location}
                             </span>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-center text-white">
-                          <span className="text-sm font-black px-2.5 py-0.5 rounded-full inline-block bg-[#0c0f0f] border border-[#444932]">
+                        <td className="px-6 py-4 text-center text-[#141714] dark:text-white">
+                          <span className="text-sm font-black px-2.5 py-0.5 rounded-full inline-block bg-[#f4f5f2] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932]">
                             {item.quantity} U
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-center text-white font-bold">
+                        <td className="px-6 py-4 text-center text-[#141714] dark:text-white font-bold">
                           {item.min_stock} U
                         </td>
                         <td className="px-6 py-4 text-center">
@@ -835,15 +831,15 @@ export function Estoque() {
                             "px-3 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 shadow-sm",
                             statusColorClass
                           )}>
-                            {statusText === 'Comprar' && <AlertTriangle size={11} className="text-red-400 animate-bounce" />}
+                            {statusText === 'Comprar' && <AlertTriangle size={11} className="text-red-600 dark:text-red-400 animate-bounce" />}
                             {statusText}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <div className="text-[11px] text-gray-400">
+                          <div className="text-[11px] text-[#6b7361] dark:text-gray-400">
                             Un: R$ {item.unit_price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </div>
-                          <div className="font-black text-[#caf300]">
+                          <div className="font-black text-[#4d6600] dark:text-[#caf300]">
                             Total: R$ {totalVal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </div>
                         </td>
@@ -853,21 +849,21 @@ export function Estoque() {
                               {item.quantity > 0 ? (
                                 <button
                                   onClick={() => handleFastZeroBalance(item)}
-                                  className="bg-amber-600/20 text-amber-300 border border-amber-600 hover:bg-amber-600 hover:text-[#121414] px-2.5 py-1.5 rounded-lg text-[9px] font-black tracking-widest uppercase transition-all flex items-center gap-1 shrink-0"
+                                  className="bg-amber-50 dark:bg-amber-600/20 text-amber-700 dark:text-amber-300 border border-amber-400 dark:border-amber-600 hover:bg-amber-600 hover:text-white dark:hover:text-[#121414] px-2.5 py-1.5 rounded-lg text-[9px] font-black tracking-widest uppercase transition-all flex items-center gap-1 shrink-0"
                                   title="Zerar imediatamente o saldo físico desta filial"
                                 >
                                   <Scale size={11} />
                                   ZERAR SALDO
                                 </button>
                               ) : (
-                                <span className="text-[9px] font-extrabold text-emerald-400 bg-emerald-950/40 border border-emerald-900/40 px-2 py-1 rounded text-center shrink-0">
+                                <span className="text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-900/40 px-2 py-1 rounded text-center shrink-0">
                                   ✓ SALDO ZERADO
                                 </span>
                               )}
 
                               <button
                                 onClick={() => handleOpenAdjustItem(item)}
-                                className="text-xs font-bold text-[#c5c9ac] hover:text-[#caf300] bg-[#282a2b] hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#444932]"
+                                className="text-xs font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#4d6600] dark:hover:text-[#caf300] bg-[#eaede7] dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#d4d8cd] dark:border-[#444932]"
                                 title="Registrar ajuste manual"
                               >
                                 <TrendingDown size={14} />
@@ -875,7 +871,7 @@ export function Estoque() {
 
                               <button
                                 onClick={() => handleOpenEditItem(item)}
-                                className="text-xs font-bold text-[#c5c9ac] hover:text-white bg-[#282a2b] hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#444932]"
+                                className="text-xs font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white bg-[#eaede7] dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#d4d8cd] dark:border-[#444932]"
                                 title="Editar metadata da peça"
                               >
                                 <Edit3 size={14} />
@@ -883,7 +879,7 @@ export function Estoque() {
 
                               <button
                                 onClick={() => handleDeleteItem(item.id, item.name)}
-                                className="text-xs font-bold text-[#ffb4ab] hover:text-red-500 bg-[#282a2b] hover:bg-black/40 p-2 rounded-lg transition-all border border-[#444932]"
+                                className="text-xs font-bold text-red-600 dark:text-[#ffb4ab] hover:text-red-700 dark:hover:text-red-500 bg-[#eaede7] dark:bg-[#282a2b] hover:bg-red-50 dark:hover:bg-black/40 p-2 rounded-lg transition-all border border-[#d4d8cd] dark:border-[#444932]"
                                 title="Excluir do catálogo"
                               >
                                 <Trash2 size={14} />
@@ -903,18 +899,18 @@ export function Estoque() {
 
       {/* Tab: Cadastro de Produtos (SKU) */}
       {activeTab === 'catalog' && (
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl overflow-hidden shadow-xl animate-fade-in">
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden shadow-md dark:shadow-xl animate-fade-in">
           
           {/* Filtering Rail */}
-          <div className="p-4 border-b border-[#444932] bg-[#282a2b] flex flex-col md:flex-row gap-3 items-center justify-between">
-            <div className="flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-3 py-2.5 w-full max-w-sm focus-within:border-[#caf300] transition-all">
-              <Search size={14} className="text-[#c5c9ac] mr-2" />
+          <div className="p-4 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex flex-col md:flex-row gap-3 items-center justify-between">
+            <div className="flex items-center bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-3 py-2.5 w-full max-w-sm focus-within:border-[#4d6600] dark:focus-within:border-[#caf300] transition-all">
+              <Search size={14} className="text-[#4a5142] dark:text-[#c5c9ac] mr-2" />
               <input 
                 type="text" 
                 placeholder="BUSCAR SKU OU DESCRIÇÃO NO CATÁLOGO..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-transparent border-none focus:ring-0 text-xs text-white w-full uppercase font-bold outline-none font-['JetBrains_Mono'] placeholder-[#c5c9ac]/30" 
+                className="bg-transparent border-none focus:ring-0 text-xs text-[#141714] dark:text-white w-full uppercase font-bold outline-none font-['JetBrains_Mono'] placeholder-[#6b7361]/60 dark:placeholder-[#c5c9ac]/30" 
               />
             </div>
 
@@ -923,7 +919,7 @@ export function Estoque() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-[#0c0f0f] border border-[#444932] text-xs font-bold text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
+                className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs font-bold text-[#141714] dark:text-[#c5c9ac] rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
               >
                 <option value="ALL">Categoria: Todas</option>
                 {categories.map(cat => (
@@ -944,18 +940,18 @@ export function Estoque() {
 
           <div className="overflow-x-auto">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-16 gap-3 text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
-                <Loader2 className="animate-spin text-[#caf300]" size={36} />
+              <div className="flex flex-col items-center justify-center py-16 gap-3 text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
+                <Loader2 className="animate-spin text-[#4d6600] dark:text-[#caf300]" size={36} />
                 <span>Carregando catálogo de SKU...</span>
               </div>
             ) : filteredItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase">
+              <div className="flex flex-col items-center justify-center py-16 text-center text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase">
                 <span>Nenhum SKU encontrado com o padrão pesquisado</span>
               </div>
             ) : (
               <table className="w-full text-left">
                 <thead>
-                  <tr className="bg-[#333535] text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#444932]">
+                  <tr className="bg-[#e2e5de] dark:bg-[#333535] text-[#4a5142] dark:text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                     <th className="px-6 py-4">Código SKU</th>
                     <th className="px-6 py-4">Descrição da Peça</th>
                     <th className="px-6 py-4">Categoria / Local Padrão</th>
@@ -964,29 +960,29 @@ export function Estoque() {
                     {isAdmin && <th className="px-6 py-4 text-center">Ações</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#444932]">
+                <tbody className="divide-y divide-[#d4d8cd] dark:divide-[#444932]">
                   {filteredItems.map((item) => (
                     <tr 
                       key={item.id} 
-                      className="hover:bg-[#282a2b]/60 transition-colors duration-150 text-xs font-['JetBrains_Mono']"
+                      className="hover:bg-[#f1f3ef] dark:hover:bg-[#282a2b]/60 transition-colors duration-150 text-xs font-['JetBrains_Mono']"
                     >
-                      <td className="px-6 py-4 font-black text-[#caf300] uppercase">{item.code}</td>
-                      <td className="px-6 py-4 text-[#e2e2e2] font-sans font-bold uppercase tracking-tight">{item.name}</td>
+                      <td className="px-6 py-4 font-black text-[#4d6600] dark:text-[#caf300] uppercase">{item.code}</td>
+                      <td className="px-6 py-4 text-[#141714] dark:text-[#e2e2e2] font-sans font-bold uppercase tracking-tight">{item.name}</td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1 items-start">
-                          <span className="bg-[#0c0f0f] border border-[#444932] px-2 py-0.5 rounded text-[9px] text-[#c5c9ac] uppercase font-black">
+                          <span className="bg-[#f4f5f2] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] px-2 py-0.5 rounded text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase font-black">
                             {item.category}
                           </span>
-                          <span className="text-[#c5c9ac] text-[10px] flex items-center gap-1 font-sans">
+                          <span className="text-[#4a5142] dark:text-[#c5c9ac] text-[10px] flex items-center gap-1 font-sans">
                             <MapPin size={10} />
                             {item.location}
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-center text-white font-black">
+                      <td className="px-6 py-4 text-center text-[#141714] dark:text-white font-black">
                         {item.min_stock} U
                       </td>
-                      <td className="px-6 py-4 text-right text-gray-200 font-bold">
+                      <td className="px-6 py-4 text-right text-[#141714] dark:text-gray-200 font-bold">
                         R$ {item.unit_price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </td>
                       {isAdmin && (
@@ -994,7 +990,7 @@ export function Estoque() {
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => handleOpenEditItem(item)}
-                              className="text-xs font-bold text-[#c5c9ac] hover:text-white bg-[#282a2b] hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#444932]"
+                              className="text-xs font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white bg-[#eaede7] dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] p-2 rounded-lg transition-all border border-[#d4d8cd] dark:border-[#444932]"
                               title="Editar SKU"
                             >
                               <Edit3 size={14} />
@@ -1002,7 +998,7 @@ export function Estoque() {
 
                             <button
                               onClick={() => handleDeleteItem(item.id, item.name)}
-                              className="text-xs font-bold text-[#ffb4ab] hover:text-red-500 bg-[#282a2b] hover:bg-black/40 p-2 rounded-lg transition-all border border-[#444932]"
+                              className="text-xs font-bold text-red-600 dark:text-[#ffb4ab] hover:text-red-700 dark:hover:text-red-500 bg-[#eaede7] dark:bg-[#282a2b] hover:bg-red-50 dark:hover:bg-black/40 p-2 rounded-lg transition-all border border-[#d4d8cd] dark:border-[#444932]"
                               title="Remover do Catálogo"
                             >
                               <Trash2 size={14} />
@@ -1021,23 +1017,23 @@ export function Estoque() {
 
       {/* Tab: Operations History */}
       {activeTab === 'history' && (
-        <div className="bg-[#1e2020] border border-[#444932] rounded-2xl overflow-hidden shadow-xl">
-          <div className="p-4 bg-[#282a2b] border-b border-[#444932] flex items-center justify-between">
-            <span className="text-xs font-black uppercase text-[#caf300] font-['JetBrains_Mono'] tracking-widest flex items-center gap-2">
+        <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden shadow-md dark:shadow-xl">
+          <div className="p-4 bg-[#eaede7] dark:bg-[#282a2b] border-b border-[#d4d8cd] dark:border-[#444932] flex items-center justify-between">
+            <span className="text-xs font-black uppercase text-[#4d6600] dark:text-[#caf300] font-['JetBrains_Mono'] tracking-widest flex items-center gap-2">
               <History size={14} /> HISTÓRICO COMPLETO DA AUDITORIA DE PEÇAS
             </span>
-            <span className="text-[10px] text-[#c5c9ac] font-['JetBrains_Mono']">Total de {history.length} movimentações de pátio</span>
+            <span className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono']">Total de {history.length} movimentações de pátio</span>
           </div>
 
           <div className="overflow-x-auto">
             {history.length === 0 ? (
-              <div className="p-12 text-center text-xs text-[#c5c9ac] font-['JetBrains_Mono'] uppercase">
+              <div className="p-12 text-center text-xs text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] uppercase">
                 Pesquisa concluída: Nenhuma movimentação registrada no log de auditoria.
               </div>
             ) : (
               <table className="w-full text-left">
                 <thead>
-                  <tr className="bg-[#333535] text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#444932]">
+                  <tr className="bg-[#e2e5de] dark:bg-[#333535] text-[#4a5142] dark:text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                     <th className="px-6 py-4">Data / Hora</th>
                     <th className="px-6 py-4">Código SKU</th>
                     <th className="px-6 py-4">Nome da Peça</th>
@@ -1048,19 +1044,19 @@ export function Estoque() {
                     <th className="px-6 py-4 text-right">Operador</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#444932]">
+                <tbody className="divide-y divide-[#d4d8cd] dark:divide-[#444932]">
                   {history.map((log) => {
                     const isEntrada = log.type === 'entrada';
                     const isSaida = log.type === 'saida';
                     return (
-                      <tr key={log.id} className="hover:bg-[#282a2b]/30 text-xs font-['JetBrains_Mono'] transition-colors duration-100">
-                        <td className="px-6 py-4 text-gray-400">
+                      <tr key={log.id} className="hover:bg-[#f1f3ef] dark:hover:bg-[#282a2b]/30 text-xs font-['JetBrains_Mono'] transition-colors duration-100">
+                        <td className="px-6 py-4 text-[#6b7361] dark:text-gray-400">
                           {new Date(log.created_at).toLocaleString('pt-BR')}
                         </td>
-                        <td className="px-6 py-4 font-bold text-white uppercase">{log.item_code}</td>
-                        <td className="px-6 py-4 text-gray-300 font-sans uppercase font-medium">{log.item_name}</td>
+                        <td className="px-6 py-4 font-bold text-[#141714] dark:text-white uppercase">{log.item_code}</td>
+                        <td className="px-6 py-4 text-[#4a5142] dark:text-gray-300 font-sans uppercase font-medium">{log.item_name}</td>
                         <td className="px-6 py-4">
-                          <span className="text-[#c5c9ac] flex items-center gap-1">
+                          <span className="text-[#4a5142] dark:text-[#c5c9ac] flex items-center gap-1">
                             <MapPin size={10} />
                             {log.location}
                           </span>
@@ -1069,10 +1065,10 @@ export function Estoque() {
                           <span className={clsx(
                             "px-2 py-0.5 rounded text-[8px] font-black uppercase flex items-center gap-1 w-fit mx-auto",
                             isEntrada 
-                              ? "bg-emerald-950 text-emerald-400 border border-emerald-800" 
+                              ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800" 
                               : isSaida 
-                              ? "bg-amber-950 text-amber-400 border border-amber-800"
-                              : "bg-blue-950 text-blue-400 border border-blue-800"
+                              ? "bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800"
+                              : "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-800"
                           )}>
                             {isEntrada ? <ArrowUpRight size={10} /> : <ArrowDownLeft size={10} />}
                             {log.type}
@@ -1080,14 +1076,14 @@ export function Estoque() {
                         </td>
                         <td className={clsx(
                           "px-6 py-4 text-center text-sm font-black",
-                          isEntrada ? "text-emerald-400" : "text-amber-400"
+                          isEntrada ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"
                         )}>
                           {isEntrada ? '+' : '-'}{log.quantity}
                         </td>
-                        <td className="px-6 py-4 text-gray-300 max-w-sm truncate uppercase tracking-tight font-sans" title={log.reason}>
+                        <td className="px-6 py-4 text-[#4a5142] dark:text-gray-300 max-w-sm truncate uppercase tracking-tight font-sans" title={log.reason}>
                           {log.reason}
                         </td>
-                        <td className="px-6 py-4 text-right text-[#caf300] font-black uppercase">
+                        <td className="px-6 py-4 text-right text-[#4d6600] dark:text-[#caf300] font-black uppercase">
                           {log.user_name}
                         </td>
                       </tr>
@@ -1102,16 +1098,16 @@ export function Estoque() {
 
       {/* MODAL 1: Cadastro ou Edição de Item */}
       {showItemModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1e2020] border-2 border-[#444932] rounded-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 bg-[#282a2b] border-b border-[#444932] flex items-center justify-between">
-              <h3 className="text-lg font-black italic text-white uppercase flex items-center gap-2">
-                <Boxes className="text-[#caf300]" size={20} />
+        <div className="fixed inset-0 bg-black/55 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-[#1e2020] border-2 border-[#d4d8cd] dark:border-[#444932] rounded-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200 shadow-2xl">
+            <div className="p-6 bg-[#eaede7] dark:bg-[#282a2b] border-b border-[#d4d8cd] dark:border-[#444932] flex items-center justify-between">
+              <h3 className="text-lg font-black italic text-[#141714] dark:text-white uppercase flex items-center gap-2">
+                <Boxes className="text-[#4d6600] dark:text-[#caf300]" size={20} />
                 {editingItem ? 'ALTERAR ITEM EM ESTOQUE' : 'CADASTRAR NOVO ITEM'}
               </h3>
               <button 
                 onClick={() => setShowItemModal(false)}
-                className="text-[#c5c9ac] hover:text-white transition-colors"
+                className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors"
               >
                 <X size={20} />
               </button>
@@ -1120,23 +1116,23 @@ export function Estoque() {
             <form onSubmit={handleSaveItem} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Código / SKU*</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Código / SKU*</label>
                   <input
                     type="text"
                     required
                     placeholder="Ex: FIL-H10"
                     value={itemFormData.code}
                     onChange={(e) => setItemFormData({...itemFormData, code: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold font-['JetBrains_Mono']"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold font-['JetBrains_Mono']"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Categoria</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Categoria</label>
                   <select
                     value={itemFormData.category}
                     onChange={(e) => setItemFormData({...itemFormData, category: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   >
                     {categories.map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -1146,24 +1142,24 @@ export function Estoque() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Descrição da Peça*</label>
+                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Descrição da Peça*</label>
                 <input
                   type="text"
                   required
                   placeholder="Ex: FILTRO DE RETORNO HIDRÁULICO DO MASTRO"
                   value={itemFormData.name}
                   onChange={(e) => setItemFormData({...itemFormData, name: e.target.value})}
-                  className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                  className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Alocação / Localização</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Alocação / Localização</label>
                   <select
                     value={itemFormData.location}
                     onChange={(e) => setItemFormData({...itemFormData, location: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   >
                     <option value="Estoque Geral">Estoque Geral</option>
                     {editingItem && itemFormData.location !== 'Estoque Geral' && (
@@ -1173,47 +1169,47 @@ export function Estoque() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Preço Unitário (R$)</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Preço Unitário (R$)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={itemFormData.unit_price}
                     onChange={(e) => setItemFormData({...itemFormData, unit_price: Number(e.target.value)})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Quantidade Atual</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Quantidade Atual</label>
                   <input
                     type="number"
                     min="0"
                     value={itemFormData.quantity}
                     onChange={(e) => setItemFormData({...itemFormData, quantity: Number(e.target.value)})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Estoque Mínimo</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Estoque Mínimo</label>
                   <input
                     type="number"
                     min="0"
                     value={itemFormData.min_stock}
                     onChange={(e) => setItemFormData({...itemFormData, min_stock: Number(e.target.value)})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#444932] flex gap-3 justify-end">
+              <div className="pt-4 border-t border-[#d4d8cd] dark:border-[#444932] flex gap-3 justify-end">
                 <button
                   type="button"
                   onClick={() => setShowItemModal(false)}
-                  className="px-4 py-2 text-xs font-bold uppercase text-[#c5c9ac] hover:text-white"
+                  className="px-4 py-2 text-xs font-bold uppercase text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
                 >
                   Cancelar
                 </button>
@@ -1233,21 +1229,21 @@ export function Estoque() {
 
       {/* MODAL 2: Movimentação ou Ajuste de Saldo */}
       {showAdjustModal && adjustingItem && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1e2020] border-2 border-[#444932] rounded-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 bg-[#282a2b] border-b border-[#444932] flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/55 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-[#1e2020] border-2 border-[#d4d8cd] dark:border-[#444932] rounded-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200 shadow-2xl">
+            <div className="p-6 bg-[#eaede7] dark:bg-[#282a2b] border-b border-[#d4d8cd] dark:border-[#444932] flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-lg font-black italic text-white uppercase flex items-center gap-2">
-                  <Scale className="text-[#caf300]" size={18} />
+                <span className="text-lg font-black italic text-[#141714] dark:text-white uppercase flex items-center gap-2">
+                  <Scale className="text-[#4d6600] dark:text-[#caf300]" size={18} />
                   AJUSTAR INVENTÁRIO
                 </span>
-                <span className="text-[10px] text-[#caf300] font-['JetBrains_Mono'] tracking-wider uppercase mt-1">
+                <span className="text-[10px] text-[#4d6600] dark:text-[#caf300] font-['JetBrains_Mono'] tracking-wider uppercase mt-1">
                   Item: {adjustingItem.code} / {adjustingItem.name}
                 </span>
               </div>
               <button 
                 onClick={() => setShowAdjustModal(false)}
-                className="text-[#c5c9ac] hover:text-white transition-colors"
+                className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors"
                 disabled={loading}
               >
                 <X size={20} />
@@ -1256,19 +1252,19 @@ export function Estoque() {
 
             <form onSubmit={handleSaveAdjustment} className="p-6 space-y-4">
               
-              <div className="bg-[#0c0f0f] border border-[#ffbf00]/30 rounded-xl p-3 text-xs text-[#c5c9ac] space-y-1">
+              <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-amber-400/50 dark:border-[#ffbf00]/30 rounded-xl p-3 text-xs text-[#4a5142] dark:text-[#c5c9ac] space-y-1">
                 <div className="flex justify-between">
                   <span>Localização Atual:</span>
-                  <span className="font-extrabold text-white text-right">{adjustingItem.location}</span>
+                  <span className="font-extrabold text-[#141714] dark:text-white text-right">{adjustingItem.location}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Quantidade Atual:</span>
-                  <span className="font-extrabold text-[#caf300]">{adjustingItem.quantity} U</span>
+                  <span className="font-extrabold text-[#4d6600] dark:text-[#caf300]">{adjustingItem.quantity} U</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Tipo de Movimentação</label>
+                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Tipo de Movimentação</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -1276,8 +1272,8 @@ export function Estoque() {
                     className={clsx(
                       "px-3 py-2 text-xs font-bold font-['JetBrains_Mono'] tracking-wider border rounded-lg uppercase",
                       adjustFormData.type === 'entrada'
-                        ? "bg-emerald-950 text-emerald-400 border-emerald-500"
-                        : "bg-[#0c0f0f] text-[#c5c9ac] border-[#444932] hover:bg-[#282a2b]"
+                        ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border-emerald-500"
+                        : "bg-[#f8f9f7] dark:bg-[#0c0f0f] text-[#4a5142] dark:text-[#c5c9ac] border-[#d4d8cd] dark:border-[#444932] hover:bg-[#eaede7] dark:hover:bg-[#282a2b]"
                     )}
                   >
                     Entrada (+)
@@ -1288,8 +1284,8 @@ export function Estoque() {
                     className={clsx(
                       "px-3 py-2 text-xs font-bold font-['JetBrains_Mono'] tracking-wider border rounded-lg uppercase",
                       adjustFormData.type === 'saida'
-                        ? "bg-amber-950 text-amber-400 border-amber-500"
-                        : "bg-[#0c0f0f] text-[#c5c9ac] border-[#444932] hover:bg-[#282a2b]"
+                        ? "bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border-amber-500"
+                        : "bg-[#f8f9f7] dark:bg-[#0c0f0f] text-[#4a5142] dark:text-[#c5c9ac] border-[#d4d8cd] dark:border-[#444932] hover:bg-[#eaede7] dark:hover:bg-[#282a2b]"
                     )}
                   >
                     Saída (-)
@@ -1300,8 +1296,8 @@ export function Estoque() {
                     className={clsx(
                       "px-3 py-2 text-xs font-bold font-['JetBrains_Mono'] tracking-wider border rounded-lg uppercase",
                       adjustFormData.type === 'ajuste'
-                        ? "bg-blue-950 text-blue-400 border-blue-500"
-                        : "bg-[#0c0f0f] text-[#c5c9ac] border-[#444932] hover:bg-[#282a2b]"
+                        ? "bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border-blue-500"
+                        : "bg-[#f8f9f7] dark:bg-[#0c0f0f] text-[#4a5142] dark:text-[#c5c9ac] border-[#d4d8cd] dark:border-[#444932] hover:bg-[#eaede7] dark:hover:bg-[#282a2b]"
                     )}
                   >
                     Ajustar p/
@@ -1311,7 +1307,7 @@ export function Estoque() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">
                     {adjustFormData.type === 'ajuste' ? 'Ajustar Para Saldo' : 'Quantidade'}
                   </label>
                   <input
@@ -1321,7 +1317,7 @@ export function Estoque() {
                     placeholder="Quantidade"
                     value={adjustFormData.quantity || ''}
                     onChange={(e) => setAdjustFormData({...adjustFormData, quantity: Number(e.target.value)})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
                 
@@ -1334,7 +1330,7 @@ export function Estoque() {
                       type: 'saida',
                       reason: `Regularização de saldo do Recebimento 10500 (Zerar estoque Penal)`
                     })}
-                    className="bg-amber-600/20 text-amber-400 border border-amber-600/30 hover:bg-amber-600 hover:text-[#121414] transition-all px-3 py-2.5 rounded-xl w-full text-[10px] font-extrabold uppercase text-center"
+                    className="bg-amber-50 dark:bg-amber-600/20 text-amber-700 dark:text-amber-400 border border-amber-400 dark:border-amber-600/30 hover:bg-amber-600 hover:text-white dark:hover:text-[#121414] transition-all px-3 py-2.5 rounded-xl w-full text-[10px] font-extrabold uppercase text-center"
                   >
                     Zerar Saldo Total
                   </button>
@@ -1342,22 +1338,22 @@ export function Estoque() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Motivo / Justificativa*</label>
+                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Motivo / Justificativa*</label>
                 <textarea
                   required
                   rows={2}
                   placeholder="Justifique o motivo do ajuste físico"
                   value={adjustFormData.reason}
                   onChange={(e) => setAdjustFormData({...adjustFormData, reason: e.target.value})}
-                  className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                  className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#444932] flex gap-3 justify-end font-sans">
+              <div className="pt-4 border-t border-[#d4d8cd] dark:border-[#444932] flex gap-3 justify-end font-sans">
                 <button
                   type="button"
                   onClick={() => setShowAdjustModal(false)}
-                  className="px-4 py-2 text-xs font-bold uppercase text-[#c5c9ac] hover:text-white"
+                  className="px-4 py-2 text-xs font-bold uppercase text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
                   disabled={loading}
                 >
                   Cancelar
@@ -1378,21 +1374,21 @@ export function Estoque() {
 
       {/* MODAL 3: LANÇAMENTO DE ENTRADA (NF) */}
       {showEntryModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-[#1e2020] border-2 border-[#444932] rounded-2xl w-full max-w-lg overflow-hidden shrink-0">
-            <div className="p-6 bg-[#282a2b] border-b border-[#444932] flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/55 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#1e2020] border-2 border-[#d4d8cd] dark:border-[#444932] rounded-2xl w-full max-w-lg overflow-hidden shrink-0 shadow-2xl">
+            <div className="p-6 bg-[#eaede7] dark:bg-[#282a2b] border-b border-[#d4d8cd] dark:border-[#444932] flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-black italic text-white uppercase flex items-center gap-2">
-                  <FileSpreadsheet className="text-[#caf300]" size={20} />
+                <h3 className="text-lg font-black italic text-[#141714] dark:text-white uppercase flex items-center gap-2">
+                  <FileSpreadsheet className="text-[#4d6600] dark:text-[#caf300]" size={20} />
                   LANÇAR ENTRADA DE MATERIAL (NF)
                 </h3>
-                <p className="text-[10px] text-[#c5c9ac] uppercase font-['JetBrains_Mono'] tracking-wide mt-1">
+                <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] uppercase font-['JetBrains_Mono'] tracking-wide mt-1">
                   Os valores lançados darão entrada direta e incremental no saldo geral do estoque
                 </p>
               </div>
               <button 
                 onClick={() => setShowEntryModal(false)}
-                className="text-[#c5c9ac] hover:text-white transition-colors"
+                className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors"
               >
                 <X size={20} />
               </button>
@@ -1402,7 +1398,7 @@ export function Estoque() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">
                     <Calendar size={10} className="inline mr-1" /> Data do Lançamento*
                   </label>
                   <input
@@ -1410,12 +1406,12 @@ export function Estoque() {
                     required
                     value={entryFormData.date}
                     onChange={(e) => setEntryFormData({...entryFormData, date: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">
                     <FileText size={10} className="inline mr-1" /> Número da Nota Fiscal (NF)*
                   </label>
                   <input
@@ -1424,13 +1420,13 @@ export function Estoque() {
                     placeholder="Ex: NF-12543"
                     value={entryFormData.invoice_number}
                     onChange={(e) => setEntryFormData({...entryFormData, invoice_number: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">
+                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">
                   <Truck size={10} className="inline mr-1" /> Fornecedor*
                 </label>
                 <input
@@ -1439,12 +1435,12 @@ export function Estoque() {
                   placeholder="Ex: DISTRIBUIDORA DE PEÇAS BRASIL LTDA"
                   value={entryFormData.supplier}
                   onChange={(e) => setEntryFormData({...entryFormData, supplier: e.target.value})}
-                  className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                  className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                 />
               </div>
 
-              <div className="p-3 bg-red-950/10 border border-[#444932] rounded-xl space-y-3">
-                <span className="text-[10px] font-black text-[#caf300] uppercase font-['JetBrains_Mono'] tracking-wider block">
+              <div className="p-3 bg-[#f8f9f7] dark:bg-red-950/10 border border-[#d4d8cd] dark:border-[#444932] rounded-xl space-y-3">
+                <span className="text-[10px] font-black text-[#4d6600] dark:text-[#caf300] uppercase font-['JetBrains_Mono'] tracking-wider block">
                   Autocompletar com Peça em Catálogo (Opcional)
                 </span>
                 <select
@@ -1460,7 +1456,7 @@ export function Estoque() {
                       });
                     }
                   }}
-                  className="w-full bg-[#0c0f0f] border border-[#444932] text-xs font-bold text-gray-300 rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
+                  className="w-full bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs font-bold text-[#141714] dark:text-gray-300 rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none"
                 >
                   <option value="">Escolher Peça para Autofill...</option>
                   {items.map(item => (
@@ -1471,47 +1467,47 @@ export function Estoque() {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-1">
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Código / SKU*</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Código / SKU*</label>
                   <input
                     type="text"
                     required
                     placeholder="FIL-H10"
                     value={entryFormData.item_code}
                     onChange={(e) => setEntryFormData({...entryFormData, item_code: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold font-['JetBrains_Mono']"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold font-['JetBrains_Mono']"
                   />
                 </div>
 
                 <div className="col-span-2">
-                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Descrição Física do Item*</label>
+                  <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Descrição Física do Item*</label>
                   <input
                     type="text"
                     required
                     placeholder="Ex: FILTRO MASTRO"
                     value={entryFormData.item_name}
                     onChange={(e) => setEntryFormData({...entryFormData, item_name: e.target.value})}
-                    className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white uppercase focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                    className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white uppercase focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] uppercase mb-1.5">Quantidade Fornecida (Unidades)*</label>
+                <label className="block text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] uppercase mb-1.5">Quantidade Fornecida (Unidades)*</label>
                 <input
                   type="number"
                   required
                   min="1"
                   value={entryFormData.quantity}
                   onChange={(e) => setEntryFormData({...entryFormData, quantity: Number(e.target.value)})}
-                  className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2 text-xs text-white focus:border-[#caf300] focus:ring-1 focus:ring-[#caf300] outline-none font-bold"
+                  className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] focus:ring-1 focus:ring-[#4d6600] dark:focus:ring-[#caf300] outline-none font-bold"
                 />
               </div>
 
-              <div className="pt-4 border-t border-[#444932] flex gap-3 justify-end font-sans">
+              <div className="pt-4 border-t border-[#d4d8cd] dark:border-[#444932] flex gap-3 justify-end font-sans">
                 <button
                   type="button"
                   onClick={() => setShowEntryModal(false)}
-                  className="px-4 py-2 text-xs font-bold uppercase text-[#c5c9ac] hover:text-white"
+                  className="px-4 py-2 text-xs font-bold uppercase text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
                 >
                   Cancelar
                 </button>

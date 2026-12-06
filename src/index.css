@@ -1,19 +1,52 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --bg-canvas: #f4f5f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eaede7;
+  --bg-input: #f8f9f7;
+  --bg-muted: #e2e5de;
+  --border-subtle: #d4d8cd;
+  --text-primary: #141714;
+  --text-secondary: #4a5142;
+  --text-muted: #6b7361;
+  --accent-text: #4d6600;
+  --stripe-alt: #e4e7df;
+  --scroll-track: #e9ece5;
+  --scroll-thumb: #b9c0ae;
+}
+
+.dark {
+  --bg-canvas: #121414;
+  --bg-surface: #1e2020;
+  --bg-elevated: #282a2b;
+  --bg-input: #0c0f0f;
+  --bg-muted: #333535;
+  --border-subtle: #444932;
+  --text-primary: #e2e2e2;
+  --text-secondary: #c5c9ac;
+  --text-muted: #8f9378;
+  --accent-text: #caf300;
+  --stripe-alt: #121414;
+  --scroll-track: #121414;
+  --scroll-thumb: #444932;
+}
+
 @layer base {
   body {
-    @apply bg-[#121414] text-[#e2e2e2] antialiased;
+    @apply bg-[#f4f5f2] dark:bg-[#121414] text-[#141714] dark:text-[#e2e2e2] antialiased transition-colors duration-200;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02";
   }
 
   .auth-input {
-    @apply w-full bg-[#0c0f0f] border border-[#444932] p-3 text-white focus:border-[#caf300] outline-none transition-all placeholder:text-[#333535];
+    @apply w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-3 text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] outline-none transition-all placeholder:text-[#8d9483] dark:placeholder:text-[#555a47];
   }
 }
 
@@ -23,8 +56,8 @@
     45deg,
     #caf300,
     #caf300 10px,
-    #121414 10px,
-    #121414 20px
+    var(--stripe-alt) 10px,
+    var(--stripe-alt) 20px
   );
 }
 
@@ -33,14 +66,18 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #121414;
+  background: var(--scroll-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #444932;
+  background: var(--scroll-thumb);
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #4d6600;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #caf300;
 }
 

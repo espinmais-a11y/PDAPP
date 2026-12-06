@@ -20,8 +20,10 @@ import {
   Mail,
   Send,
   Loader2,
-  Trash2
+  Trash2,
+  FileText
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { motion, AnimatePresence } from 'motion/react';
@@ -29,6 +31,7 @@ import { ServiceOrderModal } from '../components/ServiceOrderModal';
 import { sendFinishedOSReport } from '../lib/emailService';
 
 export function ServiceOrders() {
+  const navigate = useNavigate();
   const { profile } = useAuth();
   const isAdmin = profile?.role?.toString().toLowerCase().trim() === 'admin';
   const [orders, setOrders] = useState<ServiceOrder[]>([]);
@@ -423,7 +426,7 @@ export function ServiceOrders() {
       case 'In Route':
         return { bg: 'bg-[#00bcd4] text-[#121414]', label: 'EM ROTA' };
       default:
-        return { bg: 'bg-[#444932] text-[#c5c9ac]', label: status.toUpperCase() };
+        return { bg: 'bg-[#e2e5de] dark:bg-[#444932] text-[#4a5142] dark:text-[#c5c9ac]', label: status.toUpperCase() };
     }
   };
 
@@ -442,8 +445,8 @@ export function ServiceOrders() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white">ORDENS DE SERVIÇO</h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Execução técnica e monitoramento</p>
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white">ORDENS DE SERVIÇO</h2>
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Execução técnica e monitoramento</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-2">
@@ -453,14 +456,14 @@ export function ServiceOrders() {
               setDiagnosticLogs([]);
               setDiagnosticOpen(true);
             }}
-            className="bg-[#1e2020] hover:bg-[#282a2b] text-[#c5c9ac] hover:text-white border border-[#444932] hover:border-[#caf300]/40 px-4 py-2 font-bold text-[10px] tracking-widest flex items-center gap-2 rounded-lg cursor-pointer transition-all uppercase"
+            className="bg-[#eaede7] dark:bg-[#1e2020] hover:bg-[#e2e5de] dark:hover:bg-[#282a2b] text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white border border-[#d4d8cd] dark:border-[#444932] hover:border-[#4d6600]/40 dark:hover:border-[#caf300]/40 px-4 py-2 font-bold text-[10px] tracking-widest flex items-center gap-2 rounded-lg cursor-pointer transition-all uppercase"
           >
-            <Mail size={14} className="text-[#caf300]" /> Diagnosticar E-mail
+            <Mail size={14} className="text-[#4d6600] dark:text-[#caf300]" /> Diagnosticar E-mail
           </button>
 
           <button 
             onClick={() => { setEditingOrder(null); setIsModalOpen(true); }}
-            className="bg-[#caf300] text-[#121414] px-4 py-2 font-bold text-[10px] tracking-widest flex items-center gap-2 rounded-lg hover:brightness-110 cursor-pointer"
+            className="bg-[#caf300] text-[#121414] px-4 py-2 font-bold text-[10px] tracking-widest flex items-center gap-2 rounded-lg hover:brightness-110 cursor-pointer shadow-sm"
           >
             <ClipboardList size={14} /> NOVA OS
           </button>
@@ -468,15 +471,15 @@ export function ServiceOrders() {
       </div>
 
       {/* Filtros */}
-      <div className="bg-[#1e2020] border border-[#444932] rounded-2xl p-4 space-y-4">
+      <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-4 space-y-4 shadow-sm dark:shadow-none">
         <div className="flex flex-wrap gap-3 items-end">
           {/* Filtro Status */}
           <div className="space-y-1">
-            <label className="text-[9px] font-bold text-[#c5c9ac] tracking-widest uppercase">Status</label>
+            <label className="text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase">Status</label>
             <select 
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-3 py-2 outline-none focus:border-[#caf300] rounded-lg"
+              className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-3 py-2 outline-none focus:border-[#4d6600] dark:focus:border-[#caf300] rounded-lg"
             >
               <option value="All">TODOS</option>
               <option value="Pending">PENDENTES</option>
@@ -489,7 +492,7 @@ export function ServiceOrders() {
 
           {/* Filtro Cliente */}
           <div className="space-y-1 relative">
-            <label className="text-[9px] font-bold text-[#c5c9ac] tracking-widest uppercase">Cliente</label>
+            <label className="text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase">Cliente</label>
             <div className="relative">
               <input
                 type="text"
@@ -503,21 +506,21 @@ export function ServiceOrders() {
                   }
                 }}
                 onFocus={() => setShowCustomerDropdown(true)}
-                className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-3 py-2 outline-none focus:border-[#caf300] rounded-lg w-48 uppercase"
+                className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-3 py-2 outline-none focus:border-[#4d6600] dark:focus:border-[#caf300] rounded-lg w-48 uppercase placeholder-[#6b7361]/60 dark:placeholder-[#c5c9ac]/40"
               />
               {customerFilter && (
                 <button 
                   onClick={() => { setCustomerFilter(''); setCustomerSearch(''); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#c5c9ac] hover:text-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white"
                 >
                   <X size={12} />
                 </button>
               )}
               {showCustomerDropdown && (
-                <div className="absolute top-full left-0 mt-1 w-64 bg-[#1e2020] border border-[#444932] rounded-xl shadow-2xl z-20 max-h-48 overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 w-64 bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-xl shadow-2xl z-20 max-h-48 overflow-y-auto">
                   <button
                     onClick={() => { setCustomerFilter(''); setCustomerSearch(''); setShowCustomerDropdown(false); }}
-                    className="w-full text-left px-3 py-2 text-[10px] font-bold text-[#c5c9ac] hover:bg-[#333535] hover:text-[#caf300] transition-all uppercase"
+                    className="w-full text-left px-3 py-2 text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:bg-[#eaede7] dark:hover:bg-[#333535] hover:text-[#4d6600] dark:hover:text-[#caf300] transition-all uppercase"
                   >
                     TODOS OS CLIENTES
                   </button>
@@ -526,8 +529,8 @@ export function ServiceOrders() {
                       key={c.id}
                       onClick={() => { setCustomerFilter(c.id); setCustomerSearch(''); setShowCustomerDropdown(false); }}
                       className={clsx(
-                        "w-full text-left px-3 py-2 text-[10px] font-bold hover:bg-[#333535] transition-all uppercase",
-                        customerFilter === c.id ? "text-[#caf300] bg-[#333535]" : "text-[#e2e2e2]"
+                        "w-full text-left px-3 py-2 text-[10px] font-bold hover:bg-[#eaede7] dark:hover:bg-[#333535] transition-all uppercase",
+                        customerFilter === c.id ? "text-[#4d6600] dark:text-[#caf300] bg-[#eaede7] dark:bg-[#333535]" : "text-[#141714] dark:text-[#e2e2e2]"
                       )}
                     >
                       {c.name}
@@ -540,7 +543,7 @@ export function ServiceOrders() {
 
           {/* Filtro Data Início */}
           <div className="space-y-1 relative">
-            <label className="text-[9px] font-bold text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
+            <label className="text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
               <Calendar size={10} /> Data Início
             </label>
             <div className="relative">
@@ -551,7 +554,7 @@ export function ServiceOrders() {
                 onChange={(e) => setDateStart(e.target.value)}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               />
-              <div className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-3 py-2 rounded-lg pointer-events-none min-w-[100px] text-center">
+              <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-3 py-2 rounded-lg pointer-events-none min-w-[100px] text-center">
                 {dateStart ? dateStart.split('-').reverse().join('/') : 'DD/MM/AAAA'}
               </div>
             </div>
@@ -559,7 +562,7 @@ export function ServiceOrders() {
 
           {/* Filtro Data Fim */}
           <div className="space-y-1 relative">
-            <label className="text-[9px] font-bold text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
+            <label className="text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
               <Calendar size={10} /> Data Fim
             </label>
             <div className="relative">
@@ -570,14 +573,14 @@ export function ServiceOrders() {
                 onChange={(e) => setDateEnd(e.target.value)}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               />
-              <div className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-3 py-2 rounded-lg pointer-events-none min-w-[100px] text-center">
+              <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-3 py-2 rounded-lg pointer-events-none min-w-[100px] text-center">
                 {dateEnd ? dateEnd.split('-').reverse().join('/') : 'DD/MM/AAAA'}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="text-[9px] font-['JetBrains_Mono'] text-[#c5c9ac] tracking-wide">
+        <div className="text-[9px] font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] tracking-wide">
           {orders.length} ordem(ns) encontrada(s) • Período: {dateStart.split('-').reverse().join('/')} a {dateEnd.split('-').reverse().join('/')}
           {customerFilter && ` • Cliente: ${customerNameMap[customerFilter] || ''}`}
         </div>
@@ -593,8 +596,8 @@ export function ServiceOrders() {
           const badge = getStatusBadge(os.status);
           const isConcluded = os.status === 'Maintenance Done';
           return (
-          <div key={os.id} className="bg-[#1e2020] border border-[#444932] flex flex-col shadow-xl rounded-2xl overflow-hidden group hover:border-[#caf300]/50 transition-all">
-              <div className="p-4 border-b border-[#444932] bg-[#282a2b] flex justify-between items-start">
+          <div key={os.id} className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] flex flex-col shadow-md dark:shadow-xl rounded-2xl overflow-hidden group hover:border-[#4d6600]/50 dark:hover:border-[#caf300]/50 transition-all">
+              <div className="p-4 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-start">
                 <div className="flex flex-wrap gap-1.5 items-center">
                   <span className={clsx(
                     "px-2 py-1 text-[8px] font-black tracking-[0.2em] rounded",
@@ -603,20 +606,20 @@ export function ServiceOrders() {
                     {badge.label}
                   </span>
                   {os.is_preventive && (
-                    <span className="px-2 py-1 text-[8px] font-black tracking-[0.2em] rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 font-bold uppercase">
+                    <span className="px-2 py-1 text-[8px] font-black tracking-[0.2em] rounded bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 border border-purple-300 dark:border-purple-500/30 font-bold uppercase">
                       PREVENTIVA
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-['JetBrains_Mono'] text-[#c5c9ac]">OS #{os.id.slice(0, 8)}</span>
+                  <span className="text-[10px] font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac]">OS #{os.id.slice(0, 8)}</span>
                   <button 
                     onClick={() => handleEdit(os)}
                     className={clsx(
                       "transition-colors p-1 rounded-lg cursor-pointer",
                       isConcluded 
-                        ? "text-[#c5c9ac] hover:text-white hover:bg-[#333535]" 
-                        : "text-[#c5c9ac] hover:text-[#caf300] hover:bg-[#333535]"
+                        ? "text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white hover:bg-[#e2e5de] dark:hover:bg-[#333535]" 
+                        : "text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#4d6600] dark:hover:text-[#caf300] hover:bg-[#e2e5de] dark:hover:bg-[#333535]"
                     )}
                     title={isConcluded ? "Ver detalhes" : "Editar OS"}
                   >
@@ -627,31 +630,31 @@ export function ServiceOrders() {
 
              <div className="p-6 space-y-4 flex-1">
                 <div>
-                   <h3 className="text-lg font-bold text-white tracking-tight leading-tight mb-1 uppercase">{os.title}</h3>
+                   <h3 className="text-lg font-bold text-[#141714] dark:text-white tracking-tight leading-tight mb-1 uppercase">{os.title}</h3>
                    {os.machines && (
-                     <p className="text-[10px] text-[#00bcd4] font-bold font-['JetBrains_Mono'] mb-1 tracking-widest uppercase">
+                     <p className="text-[10px] text-cyan-700 dark:text-[#00bcd4] font-bold font-['JetBrains_Mono'] mb-1 tracking-widest uppercase">
                        {os.machines.brand} {os.machines.model}
                      </p>
                    )}
-                   <p className="text-xs text-[#c5c9ac]">{os.description || 'Sem descrição detalhada.'}</p>
+                   <p className="text-xs text-[#4a5142] dark:text-[#c5c9ac]">{os.description || 'Sem descrição detalhada.'}</p>
                    {customerNameMap[os.customer_id] && (
-                     <p className="text-[10px] text-[#caf300] font-bold mt-2 uppercase">{customerNameMap[os.customer_id]}</p>
+                     <p className="text-[10px] text-[#4d6600] dark:text-[#caf300] font-bold mt-2 uppercase">{customerNameMap[os.customer_id]}</p>
                    )}
                 </div>
 
-                <div className="bg-[#0c0f0f] border border-[#444932] p-3 space-y-2 rounded-xl">
-                   <div className="flex items-center gap-2 text-[9px] font-bold text-[#c5c9ac] uppercase">
-                      <Clock size={12} className="text-[#caf300]" />
+                <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-3 space-y-2 rounded-xl">
+                   <div className="flex items-center gap-2 text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] uppercase">
+                      <Clock size={12} className="text-[#4d6600] dark:text-[#caf300]" />
                       <span>ABERTA EM: {format(new Date(os.created_at), 'dd/MM HH:mm')}</span>
                    </div>
                    {os.check_in_at && (
-                     <div className="flex items-center gap-2 text-[9px] font-bold text-[#caf300] uppercase">
+                     <div className="flex items-center gap-2 text-[9px] font-bold text-[#4d6600] dark:text-[#caf300] uppercase">
                         <MapPin size={12} />
                         <span>INÍCIO: {format(new Date(os.check_in_at), 'HH:mm')} ({os.check_in_lat?.toFixed(4)}, {os.check_in_lng?.toFixed(4)})</span>
                      </div>
                    )}
                    {(os.work_hours > 0) && (
-                     <div className="flex items-center gap-2 text-[9px] font-bold text-[#00bcd4] uppercase">
+                     <div className="flex items-center gap-2 text-[9px] font-bold text-cyan-700 dark:text-[#00bcd4] uppercase">
                         <Wrench size={12} />
                         <span>HORAS TRABALHADAS: {os.work_hours}h</span>
                      </div>
@@ -659,7 +662,7 @@ export function ServiceOrders() {
                 </div>
              </div>
 
-             <div className="p-4 bg-[#121414] border-t border-[#444932]">
+             <div className="p-4 bg-[#f4f5f2] dark:bg-[#121414] border-t border-[#d4d8cd] dark:border-[#444932]">
                 {(profile?.role === 'Employee' || profile?.role === 'employee') && os.status === 'Pending' && (
                   <button 
                     onClick={() => handleCheckIn(os.id)}
@@ -679,7 +682,7 @@ export function ServiceOrders() {
                     </button>
                     <button 
                       onClick={() => handleCheckOut(os.id)}
-                      className="w-full bg-[#333535] text-white border border-[#444932] py-2.5 text-[10px] font-bold tracking-widest flex items-center justify-center gap-2 hover:bg-[#444932] active:scale-[0.98] rounded-xl transition-all uppercase"
+                      className="w-full bg-[#e2e5de] dark:bg-[#333535] text-[#141714] dark:text-white border border-[#d4d8cd] dark:border-[#444932] py-2.5 text-[10px] font-bold tracking-widest flex items-center justify-center gap-2 hover:bg-[#d4d8cd] dark:hover:bg-[#444932] active:scale-[0.98] rounded-xl transition-all uppercase"
                     >
                       <CheckCircle2 size={14} /> FINALIZAR SERVIÇO (CHECK-OUT)
                     </button>
@@ -688,26 +691,33 @@ export function ServiceOrders() {
 
                 {os.status === 'Maintenance Done' && (
                   <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-center gap-2 py-1.5 text-[10px] font-bold text-[#00c853] tracking-widest uppercase">
+                    <div className="flex items-center justify-center gap-2 py-1.5 text-[10px] font-bold text-emerald-700 dark:text-[#00c853] tracking-widest uppercase">
                        <Wrench size={16} /> MANUTENÇÃO CONCLUÍDA
                     </div>
                     <button 
                       onClick={() => handleViewEmailLog(os.id)}
-                      className="w-full bg-[#1e2020] hover:bg-[#282a2b] text-[#caf300] border border-[#caf300]/20 hover:border-[#caf300]/60 py-2 rounded-xl text-[10px] font-black tracking-widest flex items-center justify-center gap-2 transition-all uppercase cursor-pointer"
+                      className="w-full bg-white dark:bg-[#1e2020] hover:bg-[#eaede7] dark:hover:bg-[#282a2b] text-[#4d6600] dark:text-[#caf300] border border-[#4d6600]/30 dark:border-[#caf300]/20 hover:border-[#4d6600]/60 dark:hover:border-[#caf300]/60 py-2 rounded-xl text-[10px] font-black tracking-widest flex items-center justify-center gap-2 transition-all uppercase cursor-pointer"
                     >
                       <Mail size={13} /> VER E-MAIL ENVIADO
+                    </button>
+                    <button 
+                      onClick={() => navigate('/nfe')}
+                      className="w-full bg-[#caf300]/20 dark:bg-[#caf300]/10 hover:bg-[#caf300] text-[#4d6600] dark:text-[#caf300] hover:text-black border border-[#4d6600]/30 dark:border-[#caf300]/30 py-2 rounded-xl text-[10px] font-black tracking-widest flex items-center justify-center gap-2 transition-all uppercase cursor-pointer"
+                      title="Emitir NF-e (Modelo 55) das Peças e Insumos aplicados na OS"
+                    >
+                      <FileText size={13} /> EMITIR NF-E DAS PEÇAS
                     </button>
                   </div>
                 )}
 
                 {os.status === 'Cancelled' && (
-                   <div className="flex items-center justify-center gap-2 py-3 text-[10px] font-bold text-[#ffb4ab] tracking-widest uppercase">
+                   <div className="flex items-center justify-center gap-2 py-3 text-[10px] font-bold text-red-700 dark:text-[#ffb4ab] tracking-widest uppercase">
                       CANCELADA
                    </div>
                 )}
 
                 {os.status === 'In Route' && (
-                   <div className="flex items-center justify-center gap-2 py-3 text-[10px] font-bold text-[#00bcd4] tracking-widest uppercase">
+                   <div className="flex items-center justify-center gap-2 py-3 text-[10px] font-bold text-cyan-700 dark:text-[#00bcd4] tracking-widest uppercase">
                       <MapPin size={16} /> EM ROTA
                    </div>
                 )}
@@ -717,7 +727,7 @@ export function ServiceOrders() {
         })}
 
         {orders.length === 0 && !loading && (
-          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#444932] opacity-30 rounded-2xl">
+          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#d4d8cd] dark:border-[#444932] opacity-50 dark:opacity-30 rounded-2xl text-[#4a5142] dark:text-[#c5c9ac]">
              <ClipboardList size={48} className="mx-auto mb-4" />
              <p className="text-sm font-bold uppercase tracking-widest">Nenhuma Ordem de Serviço encontrada</p>
           </div>
@@ -738,7 +748,7 @@ export function ServiceOrders() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/85 backdrop-blur-md z-[100] flex flex-col items-center justify-center p-6 text-center"
+            className="fixed inset-0 bg-black/75 dark:bg-black/85 backdrop-blur-md z-[100] flex flex-col items-center justify-center p-6 text-center"
           >
             <div className="relative mb-6">
               <div className="w-16 h-16 border-4 border-[#444932] border-t-[#caf300] rounded-full animate-spin"></div>
@@ -757,24 +767,24 @@ export function ServiceOrders() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 bg-black/55 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
           >
             <motion.div 
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-[#121414] border border-[#444932] w-full max-w-4xl h-[90vh] flex flex-col shadow-2xl rounded-2xl overflow-hidden"
+              className="bg-white dark:bg-[#121414] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-4xl h-[90vh] flex flex-col shadow-2xl rounded-2xl overflow-hidden"
             >
               {/* Email Envelope Header */}
-              <div className="bg-[#1e2020] border-b border-[#444932] p-5 flex flex-col gap-3">
+              <div className="bg-[#eaede7] dark:bg-[#1e2020] border-b border-[#d4d8cd] dark:border-[#444932] p-5 flex flex-col gap-3">
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-3">
-                    <div className="bg-emerald-950 p-2 rounded-xl text-emerald-400 border border-emerald-500/20">
+                    <div className="bg-emerald-50 dark:bg-emerald-950 p-2 rounded-xl text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/20">
                       <Mail size={18} />
                     </div>
                     <div>
-                      <h3 className="text-white font-black text-xs uppercase tracking-wider mb-0.5">Relatório Concluído Enviado</h3>
-                      <p className="text-[#c5c9ac] text-[10px] font-mono">ID Registro: {selectedEmailLog.id}</p>
+                      <h3 className="text-[#141714] dark:text-white font-black text-xs uppercase tracking-wider mb-0.5">Relatório Concluído Enviado</h3>
+                      <p className="text-[#4a5142] dark:text-[#c5c9ac] text-[10px] font-mono">ID Registro: {selectedEmailLog.id}</p>
                     </div>
                   </div>
                   <button 
@@ -782,24 +792,24 @@ export function ServiceOrders() {
                       setEmailModalOpen(false);
                       setSelectedEmailLog(null);
                     }}
-                    className="text-[#c5c9ac] hover:text-white bg-[#282a2b] hover:bg-[#333535] p-2 rounded-xl transition-all cursor-pointer"
+                    className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white bg-white dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] p-2 rounded-xl transition-all cursor-pointer border border-[#d4d8cd] dark:border-transparent"
                   >
                     <X size={16} />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 bg-[#0c0f0f] border border-[#444932] p-3.5 rounded-xl font-mono text-[11px] text-[#c5c9ac]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-3.5 rounded-xl font-mono text-[11px] text-[#4a5142] dark:text-[#c5c9ac]">
                   <div>
-                    <span className="text-[#caf300] font-bold">DE:</span> Google Apps Script / Conta Google Gmail
+                    <span className="text-[#4d6600] dark:text-[#caf300] font-bold">DE:</span> Google Apps Script / Conta Google Gmail
                   </div>
                   <div>
-                    <span className="text-[#caf300] font-bold">PARA:</span> {selectedEmailLog.recipient_email}
+                    <span className="text-[#4d6600] dark:text-[#caf300] font-bold">PARA:</span> {selectedEmailLog.recipient_email}
                   </div>
                   <div className="md:col-span-2">
-                    <span className="text-[#caf300] font-bold">ASSUNTO:</span> {selectedEmailLog.subject}
+                    <span className="text-[#4d6600] dark:text-[#caf300] font-bold">ASSUNTO:</span> {selectedEmailLog.subject}
                   </div>
                   <div className="md:col-span-2">
-                    <span className="text-[#caf300] font-bold">ENVIADO EM:</span> {new Date(selectedEmailLog.sent_at).toLocaleString('pt-BR')}
+                    <span className="text-[#4d6600] dark:text-[#caf300] font-bold">ENVIADO EM:</span> {new Date(selectedEmailLog.sent_at).toLocaleString('pt-BR')}
                   </div>
                 </div>
               </div>
@@ -815,8 +825,8 @@ export function ServiceOrders() {
               </div>
 
               {/* Modal Control Footer */}
-              <div className="bg-[#1e2020] border-t border-[#444932] p-4 flex justify-between items-center text-xs text-[#c5c9ac] font-bold uppercase tracking-wider">
-                <div className="flex items-center gap-2 text-[#00c853]">
+              <div className="bg-[#eaede7] dark:bg-[#1e2020] border-t border-[#d4d8cd] dark:border-[#444932] p-4 flex justify-between items-center text-xs text-[#4a5142] dark:text-[#c5c9ac] font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-[#00c853]">
                   <Send size={14} className="animate-bounce" />
                   <span>Log de envio verificado e salvo</span>
                 </div>
@@ -842,27 +852,27 @@ export function ServiceOrders() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto"
+            className="fixed inset-0 bg-black/55 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in overflow-y-auto"
           >
             <motion.div 
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-[#121414] border border-[#444932] w-full max-w-2xl flex flex-col shadow-2xl rounded-2xl overflow-hidden max-h-[90vh]"
+              className="bg-white dark:bg-[#121414] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-2xl flex flex-col shadow-2xl rounded-2xl overflow-hidden max-h-[90vh]"
             >
-              <div className="bg-[#1e2020] border-b border-[#444932] p-5 flex justify-between items-center">
+              <div className="bg-[#eaede7] dark:bg-[#1e2020] border-b border-[#d4d8cd] dark:border-[#444932] p-5 flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                  <div className="bg-[#caf300]/10 p-2 rounded-xl text-[#caf300] border border-[#caf300]/20">
+                  <div className="bg-[#caf300]/20 dark:bg-[#caf300]/10 p-2 rounded-xl text-[#4d6600] dark:text-[#caf300] border border-[#4d6600]/25 dark:border-[#caf300]/20">
                     <Mail size={18} />
                   </div>
                   <div>
-                    <h3 className="text-white font-black text-xs uppercase tracking-wider">Diagnóstico Técnico de E-mail</h3>
-                    <p className="text-[#c5c9ac] text-[10px] font-mono">Validação do Google Apps Script Web App</p>
+                    <h3 className="text-[#141714] dark:text-white font-black text-xs uppercase tracking-wider">Diagnóstico Técnico de E-mail</h3>
+                    <p className="text-[#4a5142] dark:text-[#c5c9ac] text-[10px] font-mono">Validação do Google Apps Script Web App</p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setDiagnosticOpen(false)}
-                  className="text-[#c5c9ac] hover:text-white bg-[#282a2b] hover:bg-[#333535] p-2 rounded-xl transition-all cursor-pointer"
+                  className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white bg-white dark:bg-[#282a2b] hover:bg-[#e2e5de] dark:hover:bg-[#333535] p-2 rounded-xl transition-all cursor-pointer border border-[#d4d8cd] dark:border-transparent"
                 >
                   <X size={16} />
                 </button>
@@ -870,30 +880,30 @@ export function ServiceOrders() {
 
               <div className="flex-1 p-6 space-y-5 overflow-y-auto font-sans text-xs">
                 {/* Status Indicator */}
-                <div className="bg-[#0c0f0f] border border-[#444932] rounded-xl p-4 space-y-2">
+                <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl p-4 space-y-2">
                   <div className="flex justify-between items-center text-[10px] font-mono">
-                    <span className="text-[#c5c9ac] uppercase">Configuração Atual:</span>
+                    <span className="text-[#4a5142] dark:text-[#c5c9ac] uppercase">Configuração Atual:</span>
                     {import.meta.env.VITE_GMAIL_SCRIPT_URL ? (
-                      <span className="text-emerald-400 font-bold">✓ CADASTRADA (GMAIL WEB APP)</span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">✓ CADASTRADA (GMAIL WEB APP)</span>
                     ) : (
-                      <span className="text-[#ffb4ab] font-bold">✗ NÃO CADASTRADA (VITE_GMAIL_SCRIPT_URL VAZIA)</span>
+                      <span className="text-red-700 dark:text-[#ffb4ab] font-bold">✗ NÃO CADASTRADA (VITE_GMAIL_SCRIPT_URL VAZIA)</span>
                     )}
                   </div>
-                  <div className="text-[10px] text-[#c5c9ac] font-mono break-all bg-[#121414] p-2 rounded border border-[#444932]/40">
+                  <div className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] font-mono break-all bg-white dark:bg-[#121414] p-2 rounded border border-[#d4d8cd] dark:border-[#444932]/40">
                     URL: {import.meta.env.VITE_GMAIL_SCRIPT_URL || 'Nenhuma URL preenchida nas variáveis de ambiente (.env ou Vercel)'}
                   </div>
                 </div>
 
                 {/* Test Input Form */}
                 <div className="space-y-2.5">
-                  <h4 className="text-[#caf300] font-black text-[10px] uppercase tracking-wider">Disparar Envio de Teste Imediato</h4>
+                  <h4 className="text-[#4d6600] dark:text-[#caf300] font-black text-[10px] uppercase tracking-wider">Disparar Envio de Teste Imediato</h4>
                   <div className="flex gap-2">
                     <input 
                       type="email" 
                       value={diagnosticEmail}
                       onChange={(e) => setDiagnosticEmail(e.target.value)}
                       placeholder="seu-email@gmail.com"
-                      className="flex-1 bg-[#0c0f0f] border border-[#444932] text-[11px] font-mono text-[#e2e2e2] px-3.5 py-2.5 outline-none focus:border-[#caf300] rounded-xl"
+                      className="flex-1 bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[11px] font-mono text-[#141714] dark:text-[#e2e2e2] px-3.5 py-2.5 outline-none focus:border-[#4d6600] dark:focus:border-[#caf300] rounded-xl"
                     />
                     <button
                       onClick={handleRunDiagnostic}
@@ -916,8 +926,8 @@ export function ServiceOrders() {
                 {/* Live Output Logs */}
                 {diagnosticLogs.length > 0 && (
                   <div className="space-y-1.5">
-                    <h4 className="text-white font-black text-[10px] uppercase tracking-wider">Logs da Execução em Tempo Real:</h4>
-                    <div className="bg-[#0c0f0f] border border-[#444932] rounded-xl p-4 font-mono text-[10px] text-[#c5c9ac] space-y-1.5 max-h-[160px] overflow-y-auto">
+                    <h4 className="text-[#141714] dark:text-white font-black text-[10px] uppercase tracking-wider">Logs da Execução em Tempo Real:</h4>
+                    <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl p-4 font-mono text-[10px] text-[#4a5142] dark:text-[#c5c9ac] space-y-1.5 max-h-[160px] overflow-y-auto">
                       {diagnosticLogs.map((log, i) => (
                         <div key={i} className="leading-relaxed whitespace-pre-wrap">{log}</div>
                       ))}
@@ -926,27 +936,27 @@ export function ServiceOrders() {
                 )}
 
                 {/* Instructions Box */}
-                <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 space-y-3 font-sans">
-                  <h4 className="text-yellow-400 font-bold text-[11px] uppercase tracking-wider flex items-center gap-1.5 font-black">
+                <div className="bg-amber-50 dark:bg-yellow-500/10 border border-amber-300 dark:border-yellow-500/20 rounded-xl p-4 space-y-3 font-sans">
+                  <h4 className="text-amber-700 dark:text-yellow-400 font-bold text-[11px] uppercase tracking-wider flex items-center gap-1.5 font-black">
                     ⚠️ GUIA DE CORREÇÃO DO GOOGLE APPS SCRIPT (MUITO IMPORTANTE!)
                   </h4>
-                  <p className="text-[#c5c9ac] leading-relaxed text-[11px]">
+                  <p className="text-[#4a5142] dark:text-[#c5c9ac] leading-relaxed text-[11px]">
                     Se o botão acusou sucesso mas o e-mail não chegou na caixa de entrada, o problema está nas permissões da sua publicação Google. Verifique os pontos abaixo:
                   </p>
-                  <ol className="list-decimal list-inside space-y-2 text-[#c5c9ac] text-[11px] pl-1">
+                  <ol className="list-decimal list-inside space-y-2 text-[#4a5142] dark:text-[#c5c9ac] text-[11px] pl-1">
                     <li>
-                      <strong className="text-white">Quem tem acesso:</strong> Ao clicar em <em className="text-yellow-400">Implantar &gt; Nova implantação</em> no editor de Apps Script, certifique-se de configurar a opção <strong className="text-white">"Quem tem acesso" (Who has access)</strong> como <strong className="text-yellow-300">Qualquer pessoa (Anyone)</strong>. Se estiver marcado "Apenas eu", o sistema não conseguirá enviar requisições.
+                      <strong className="text-[#141714] dark:text-white">Quem tem acesso:</strong> Ao clicar em <em className="text-amber-700 dark:text-yellow-400">Implantar &gt; Nova implantação</em> no editor de Apps Script, certifique-se de configurar a opção <strong className="text-[#141714] dark:text-white">"Quem tem acesso" (Who has access)</strong> como <strong className="text-amber-800 dark:text-yellow-300">Qualquer pessoa (Anyone)</strong>. Se estiver marcado "Apenas eu", o sistema não conseguirá enviar requisições.
                     </li>
                     <li>
-                      <strong className="text-white">Autorização Manual:</strong> Na primeira publicação, o Google exige autorização. Clique em implantar, selecione para prosseguir (<em className="text-[#c5c9ac]">Avançado &gt; Abrir projeto não seguro</em>) e autorize o acesso à sua conta.
+                      <strong className="text-[#141714] dark:text-white">Autorização Manual:</strong> Na primeira publicação, o Google exige autorização. Clique em implantar, selecione para prosseguir (<em className="text-[#4a5142] dark:text-[#c5c9ac]">Avançado &gt; Abrir projeto não seguro</em>) e autorize o acesso à sua conta.
                     </li>
                     <li>
-                      <strong className="text-white">Atualização de Código:</strong> Se você alterar o código do script no site do Google, <strong className="text-white">salvar não atualiza a URL de envio!</strong> Você precisa clicar em <em className="text-yellow-400 font-black">Implantar &gt; Gerenciar implantações &gt; Editar (ícone de lápis) &gt; Versão: Nova Versão &gt; Implantar</em>.
+                      <strong className="text-[#141714] dark:text-white">Atualização de Código:</strong> Se você alterar o código do script no site do Google, <strong className="text-[#141714] dark:text-white">salvar não atualiza a URL de envio!</strong> Você precisa clicar em <em className="text-amber-700 dark:text-yellow-400 font-black">Implantar &gt; Gerenciar implantações &gt; Editar (ícone de lápis) &gt; Versão: Nova Versão &gt; Implantar</em>.
                     </li>
                   </ol>
-                  <div className="bg-[#0c0f0f] p-3 rounded-lg border border-[#444932]/40">
-                    <span className="text-white font-bold text-[10px] block mb-1 uppercase tracking-wider">Código recomendado para o seu Google Apps Script:</span>
-                    <pre className="text-[#c5c9ac] font-mono text-[9px] overflow-x-auto p-2 bg-[#121414] rounded leading-relaxed select-all">
+                  <div className="bg-white dark:bg-[#0c0f0f] p-3 rounded-lg border border-[#d4d8cd] dark:border-[#444932]/40">
+                    <span className="text-[#141714] dark:text-white font-bold text-[10px] block mb-1 uppercase tracking-wider">Código recomendado para o seu Google Apps Script:</span>
+                    <pre className="text-[#4a5142] dark:text-[#c5c9ac] font-mono text-[9px] overflow-x-auto p-2 bg-[#f8f9f7] dark:bg-[#121414] rounded leading-relaxed select-all">
 {`function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
@@ -968,7 +978,7 @@ export function ServiceOrders() {
                 </div>
               </div>
 
-              <div className="bg-[#1e2020] border-t border-[#444932] p-4 flex justify-end">
+              <div className="bg-[#eaede7] dark:bg-[#1e2020] border-t border-[#d4d8cd] dark:border-[#444932] p-4 flex justify-end">
                 <button 
                   onClick={() => setDiagnosticOpen(false)}
                   className="bg-[#caf300] text-[#121414] px-6 py-2.5 text-[10px] font-black tracking-widest hover:brightness-110 active:scale-[0.98] rounded-xl transition-all cursor-pointer"

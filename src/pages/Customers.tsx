@@ -204,30 +204,30 @@ export function Customers() {
     <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white uppercase">Gestão de Clientes</h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Base de dados e faturamento industrial</p>
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase">Gestão de Clientes</h2>
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Base de dados e faturamento industrial</p>
         </div>
         
         <button 
           onClick={handleNew}
-          className="bg-[#caf300] text-[#121414] px-6 py-3 font-black text-xs tracking-widest flex items-center gap-2 hover:brightness-110 shadow-lg rounded-xl"
+          className="bg-[#caf300] text-[#121414] px-6 py-3 font-black text-xs tracking-widest flex items-center gap-2 hover:brightness-105 shadow-sm rounded-xl"
         >
           <Plus size={16} /> NOVO CLIENTE
         </button>
       </div>
 
-      <div className="bg-[#1e2020] border border-[#444932] rounded-2xl overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-[#444932] bg-[#282a2b] flex items-center">
-           <div className="flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-3 py-2 w-full max-w-sm focus-within:border-[#caf300] transition-all">
-             <Search size={14} className="text-[#c5c9ac] mr-2" />
-             <input type="text" placeholder="BUSCAR POR NOME OU CNPJ..." className="bg-transparent border-none focus:ring-0 text-xs text-white w-full uppercase font-bold" />
+      <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
+        <div className="p-4 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex items-center">
+           <div className="flex items-center bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-3 py-2 w-full max-w-sm focus-within:border-[#4d6600] dark:focus-within:border-[#caf300] transition-all">
+             <Search size={14} className="text-[#4a5142] dark:text-[#c5c9ac] mr-2" />
+             <input type="text" placeholder="BUSCAR POR NOME OU CNPJ..." className="bg-transparent border-none focus:ring-0 focus:outline-none text-xs text-[#141714] dark:text-white placeholder:text-[#6b7361] dark:placeholder:text-[#8f9378] w-full uppercase font-bold" />
            </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-[#333535] text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#444932]">
+              <tr className="bg-[#e2e5de] dark:bg-[#333535] text-[#4a5142] dark:text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                 <th className="px-6 py-4">Identificação</th>
                 <th className="px-6 py-4">Contato</th>
                 <th className="px-6 py-4">Localização</th>
@@ -235,39 +235,39 @@ export function Customers() {
                 <th className="px-6 py-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#444932]/30 font-['JetBrains_Mono'] text-xs">
+            <tbody className="divide-y divide-[#d4d8cd]/60 dark:divide-[#444932]/30 font-['JetBrains_Mono'] text-xs">
               {customers.map((customer) => (
                 <tr 
                   key={customer.id} 
                   className={clsx(
-                    "hover:bg-[#333535]/50 transition-colors group",
+                    "hover:bg-[#f1f3ef] dark:hover:bg-[#333535]/50 transition-colors group",
                     isAdmin && "cursor-pointer"
                   )}
                   onClick={() => isAdmin && handleEdit(customer)}
                 >
                   <td className="px-6 py-5">
                      <div>
-                        <p className="font-bold text-[#e2e2e2] uppercase group-hover:text-[#caf300] transition-colors">
+                        <p className="font-bold text-[#141714] dark:text-[#e2e2e2] uppercase group-hover:text-[#4d6600] dark:group-hover:text-[#caf300] transition-colors">
                           {customer.name}
                         </p>
-                        <p className="text-[10px] text-[#c5c9ac] mt-0.5">{customer.tax_id}</p>
+                        <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5">{customer.tax_id}</p>
                      </div>
                   </td>
                   <td className="px-6 py-5">
                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-[#c5c9ac]">
-                           <Mail size={12} className="text-[#caf300]" />
+                        <div className="flex items-center gap-2 text-[#4a5142] dark:text-[#c5c9ac]">
+                           <Mail size={12} className="text-[#4d6600] dark:text-[#caf300]" />
                            <span className="truncate max-w-[150px]">{customer.contact_email}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-[#c5c9ac]">
-                           <Phone size={12} className="text-[#caf300]" />
+                        <div className="flex items-center gap-2 text-[#4a5142] dark:text-[#c5c9ac]">
+                           <Phone size={12} className="text-[#4d6600] dark:text-[#caf300]" />
                            <span>{customer.phone || 'Sem fone'}</span>
                         </div>
                      </div>
                   </td>
                   <td className="px-6 py-5">
-                     <div className="flex items-center gap-2 text-[#c5c9ac]">
-                        <MapPin size={12} className="text-[#ffb4ab]" />
+                     <div className="flex items-center gap-2 text-[#4a5142] dark:text-[#c5c9ac]">
+                        <MapPin size={12} className="text-red-600 dark:text-[#ffb4ab]" />
                         <span>{customer.city}/{customer.state}</span>
                      </div>
                   </td>
@@ -277,7 +277,7 @@ export function Customers() {
                           e.stopPropagation();
                           setSelectedCustomerFleet(customer);
                         }}
-                        className="flex items-center gap-2 bg-[#caf300]/10 hover:bg-[#caf300]/20 border border-[#caf300]/20 text-[#caf300] px-3 py-1.5 rounded-lg transition-all"
+                        className="flex items-center gap-2 bg-[#caf300]/20 dark:bg-[#caf300]/10 hover:bg-[#caf300]/30 dark:hover:bg-[#caf300]/20 border border-[#a8ca00] dark:border-[#caf300]/20 text-[#4d6600] dark:text-[#caf300] px-3 py-1.5 rounded-lg transition-all"
                      >
                         <Forklift size={12} />
                         <span className="text-[10px] font-black tracking-widest uppercase">
@@ -286,7 +286,7 @@ export function Customers() {
                      </button>
                   </td>
                   <td className="px-6 py-5 text-right">
-                     <button className="text-[#c5c9ac] hover:text-[#caf300] p-2 bg-[#333535] rounded-lg transition-all">
+                     <button className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#4d6600] dark:hover:text-[#caf300] p-2 bg-[#eaede7] dark:bg-[#333535] rounded-lg transition-all">
                         {isAdmin ? <Edit3 size={14} /> : <ChevronRight size={14} />}
                      </button>
                   </td>
@@ -295,10 +295,10 @@ export function Customers() {
             </tbody>
           </table>
           {loading && (
-            <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-[#caf300]" /></div>
+            <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-[#4d6600] dark:text-[#caf300]" /></div>
           )}
           {customers.length === 0 && !loading && (
-            <div className="py-20 text-center text-[#c5c9ac] opacity-50 space-y-2">
+            <div className="py-20 text-center text-[#4a5142] dark:text-[#c5c9ac] opacity-60 space-y-2">
                <Users size={48} className="mx-auto mb-2" />
                <p className="text-[10px] font-bold uppercase tracking-widest">Nenhum cliente cadastrado</p>
             </div>
@@ -308,14 +308,14 @@ export function Customers() {
 
       {/* Modal Frota do Cliente */}
       {selectedCustomerFleet && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-           <div className="bg-[#1e2020] border border-[#444932] w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center">
+        <div className="fixed inset-0 bg-black/50 dark:bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center">
                  <div>
-                    <h3 className="font-black italic tracking-tighter text-[#caf300] uppercase text-xl leading-none">Frota de Ativos</h3>
-                    <p className="text-[10px] text-[#c5c9ac] font-bold tracking-widest mt-1 uppercase">{selectedCustomerFleet.name}</p>
+                    <h3 className="font-black italic tracking-tighter text-[#4d6600] dark:text-[#caf300] uppercase text-xl leading-none">Frota de Ativos</h3>
+                    <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] font-bold tracking-widest mt-1 uppercase">{selectedCustomerFleet.name}</p>
                  </div>
-                 <button onClick={() => setSelectedCustomerFleet(null)} className="text-[#c5c9ac] hover:text-white transition-colors p-2 bg-[#333535] rounded-xl">
+                 <button onClick={() => setSelectedCustomerFleet(null)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors p-2 bg-[#e2e5de] dark:bg-[#333535] rounded-xl">
                     <X size={20} />
                  </button>
               </div>
@@ -324,30 +324,30 @@ export function Customers() {
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {machines.filter(m => m.customer_id === selectedCustomerFleet.id).length > 0 ? (
                       machines.filter(m => m.customer_id === selectedCustomerFleet.id).map(machine => (
-                        <div key={machine.id} className="bg-[#0c0f0f] border border-[#444932] p-5 rounded-2xl flex gap-4 group hover:border-[#caf300]/30 transition-all">
-                           <div className="w-12 h-12 bg-[#caf300]/10 rounded-xl flex items-center justify-center text-[#caf300] border border-[#caf300]/10">
+                        <div key={machine.id} className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-5 rounded-2xl flex gap-4 group hover:border-[#4d6600]/40 dark:hover:border-[#caf300]/30 transition-all">
+                           <div className="w-12 h-12 bg-[#caf300]/20 dark:bg-[#caf300]/10 rounded-xl flex items-center justify-center text-[#4d6600] dark:text-[#caf300] border border-[#a8ca00]/40 dark:border-[#caf300]/10">
                               <Forklift size={24} />
                            </div>
                            <div className="flex-1 space-y-3">
                               <div className="flex justify-between items-start">
                                  <div>
-                                    <h4 className="text-sm font-black italic text-white uppercase tracking-tight">{machine.brand} {machine.model}</h4>
-                                    <p className="text-[10px] font-mono text-[#c5c9ac]">S/N: {machine.serial_number}</p>
+                                    <h4 className="text-sm font-black italic text-[#141714] dark:text-white uppercase tracking-tight">{machine.brand} {machine.model}</h4>
+                                    <p className="text-[10px] font-mono text-[#4a5142] dark:text-[#c5c9ac]">S/N: {machine.serial_number}</p>
                                  </div>
                                  <span className={clsx(
                                     "text-[8px] font-black tracking-widest px-1.5 py-0.5 rounded border uppercase",
-                                    machine.status === 'Operational' ? 'bg-[#caf300]/10 text-[#caf300] border-[#caf300]/30' : 'bg-[#93000a]/10 text-[#ffb4ab] border-[#ffb4ab]/30'
+                                    machine.status === 'Operational' ? 'bg-[#caf300]/20 dark:bg-[#caf300]/10 text-[#4d6600] dark:text-[#caf300] border-[#a8ca00] dark:border-[#caf300]/30' : 'bg-red-50 dark:bg-[#93000a]/10 text-red-700 dark:text-[#ffb4ab] border-red-200 dark:border-[#ffb4ab]/30'
                                  )}>
                                     {machine.status}
                                  </span>
                               </div>
                               <div className="grid grid-cols-2 gap-2">
-                                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#c5c9ac]">
-                                    <Gauge size={10} className="text-[#caf300]" />
+                                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac]">
+                                    <Gauge size={10} className="text-[#4d6600] dark:text-[#caf300]" />
                                     {machine.current_hour_meter}H
                                  </div>
-                                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#c5c9ac]">
-                                    <Activity size={10} className="text-[#00ffff]" />
+                                 <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac]">
+                                    <Activity size={10} className="text-cyan-700 dark:text-[#00ffff]" />
                                     {machine.load_capacity_tons}T
                                  </div>
                               </div>
@@ -355,7 +355,7 @@ export function Customers() {
                         </div>
                       ))
                     ) : (
-                      <div className="col-span-full py-12 text-center border-2 border-dashed border-[#444932] rounded-2xl opacity-40">
+                      <div className="col-span-full py-12 text-center border-2 border-dashed border-[#d4d8cd] dark:border-[#444932] rounded-2xl opacity-60 text-[#4a5142] dark:text-[#c5c9ac]">
                          <Forklift size={32} className="mx-auto mb-2" />
                          <p className="text-xs font-bold uppercase tracking-widest">Nenhum equipamento vinculado a este cliente</p>
                       </div>
@@ -363,10 +363,10 @@ export function Customers() {
                  </div>
               </div>
 
-              <div className="p-6 bg-[#121414] border-t border-[#444932] flex justify-end">
+              <div className="p-6 bg-[#f4f5f2] dark:bg-[#121414] border-t border-[#d4d8cd] dark:border-[#444932] flex justify-end">
                  <button 
                    onClick={() => setSelectedCustomerFleet(null)}
-                   className="px-8 py-3 bg-[#333535] text-white font-bold text-xs tracking-widest rounded-xl hover:bg-[#444932] transition-colors uppercase"
+                   className="px-8 py-3 bg-[#e2e5de] dark:bg-[#333535] text-[#141714] dark:text-white font-bold text-xs tracking-widest rounded-xl hover:bg-[#d4d8cd] dark:hover:bg-[#444932] transition-colors uppercase"
                  >
                    Fechar Lista
                  </button>
@@ -377,20 +377,20 @@ export function Customers() {
 
       {/* Modal Cadastro de Cliente */}
       {showModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-           <div className="bg-[#1e2020] border border-[#444932] w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center">
-                 <h3 className="font-black italic tracking-tighter text-[#caf300] uppercase text-xl">
+        <div className="fixed inset-0 bg-black/50 dark:bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center">
+                 <h3 className="font-black italic tracking-tighter text-[#4d6600] dark:text-[#caf300] uppercase text-xl">
                    {editingId ? 'Editar Cliente' : 'Novo Cadastro: Cliente'}
                  </h3>
-                 <button onClick={() => setShowModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
               
               <form onSubmit={handleSubmit} className="p-8 space-y-6 overflow-y-auto max-h-[80vh]">
                  {error && (
-                   <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-red-500 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                   <div className="bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/50 p-4 rounded-xl text-red-700 dark:text-red-500 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                      <span>{error}</span>
                    </div>
                  )}
@@ -437,8 +437,8 @@ export function Customers() {
                          placeholder="(00) 00000-0000"
                        />
                     </Field>
-                    <div className="col-span-full border-t border-[#444932] pt-6">
-                       <h4 className="text-[10px] font-bold text-[#caf300] mb-4 tracking-widest uppercase">Localização Industrial</h4>
+                    <div className="col-span-full border-t border-[#d4d8cd] dark:border-[#444932] pt-6">
+                       <h4 className="text-[10px] font-bold text-[#4d6600] dark:text-[#caf300] mb-4 tracking-widest uppercase">Localização Industrial</h4>
                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                           <Field label="CEP">
                              <input 
@@ -491,7 +491,7 @@ export function Customers() {
                           "py-4 px-6 border font-bold text-xs tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer",
                           isDeleting 
                             ? "bg-[#93000a] text-white border-[#f1554c] animate-pulse" 
-                            : "border-red-500/50 text-red-500 hover:bg-red-500/10"
+                            : "border-red-300 dark:border-red-500/50 text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
                         )}
                       >
                         <Trash2 size={15} />
@@ -501,14 +501,14 @@ export function Customers() {
                     <button 
                       type="button"
                       onClick={() => setShowModal(false)}
-                      className="flex-1 py-4 border border-[#444932] text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#333535] transition-all"
+                      className="flex-1 py-4 border border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#333535] transition-all"
                     >
                       DESCARTAR
                     </button>
                     <button 
                       type="submit"
                       disabled={loading}
-                      className="flex-1 py-4 bg-[#caf300] text-[#121414] font-bold text-xs tracking-widest rounded-xl hover:brightness-110 shadow-lg flex items-center justify-center gap-2"
+                      className="flex-1 py-4 bg-[#caf300] text-[#121414] font-bold text-xs tracking-widest rounded-xl hover:brightness-105 shadow-sm flex items-center justify-center gap-2"
                     >
                       {loading ? <Loader2 className="animate-spin" /> : 'CONFIRMAR CADASTRO'}
                     </button>
@@ -524,9 +524,9 @@ export function Customers() {
 function Field({ label, children, required, className = '' }: any) {
   return (
     <div className={clsx("space-y-1.5", className)}>
-      <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase flex items-center gap-1">
+      <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase flex items-center gap-1">
         {label}
-        {required && <span className="text-[#ffb4ab]">*</span>}
+        {required && <span className="text-red-600 dark:text-[#ffb4ab]">*</span>}
       </label>
       {children}
     </div>

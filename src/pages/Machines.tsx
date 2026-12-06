@@ -267,8 +267,8 @@ export function Machines() {
     <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white uppercase">Parque de Máquinas</h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Controle técnico e histórico de ativos</p>
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase">Parque de Máquinas</h2>
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Controle técnico e histórico de ativos</p>
         </div>
         
         <button 
@@ -280,18 +280,18 @@ export function Machines() {
       </div>
 
       {/* Filtros e Busca */}
-      <div className="flex flex-col md:flex-row gap-4 bg-[#1e2020] border border-[#444932] p-4 rounded-2xl select-none">
-        <div className="flex-1 flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2.5">
-          <Search size={16} className="text-[#c5c9ac] mr-2" />
+      <div className="flex flex-col md:flex-row gap-4 bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] p-4 rounded-2xl select-none shadow-sm dark:shadow-none">
+        <div className="flex-1 flex items-center bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2.5">
+          <Search size={16} className="text-[#4a5142] dark:text-[#c5c9ac] mr-2" />
           <input
             type="text"
             placeholder="BUSCAR POR MARCA, MODELO, NÚMERO DE SÉRIE, PREFIXO..."
-            className="bg-transparent border-none focus:ring-0 text-xs font-bold font-['JetBrains_Mono'] text-[#e2e2e2] w-full placeholder-[#c5c9ac]/40 outline-none"
+            className="bg-transparent border-none focus:ring-0 text-xs font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] w-full placeholder-[#6b7361]/60 dark:placeholder-[#c5c9ac]/40 outline-none"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="text-[#c5c9ac] hover:text-white transition-colors">
+            <button onClick={() => setSearchQuery('')} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
               <X size={16} />
             </button>
           )}
@@ -303,7 +303,7 @@ export function Machines() {
             "px-6 py-2.5 rounded-xl border font-bold text-xs tracking-widest uppercase transition-all duration-200 flex items-center gap-2 shadow-sm whitespace-nowrap",
             filterOwnOnly 
               ? "bg-[#caf300] text-[#121414] border-[#caf300]" 
-              : "bg-[#121414] text-[#c5c9ac] border-[#444932] hover:text-[#caf300] hover:border-[#caf300]/50"
+              : "bg-[#f4f5f2] dark:bg-[#121414] text-[#4a5142] dark:text-[#c5c9ac] border-[#d4d8cd] dark:border-[#444932] hover:text-[#4d6600] dark:hover:text-[#caf300] hover:border-[#4d6600]/50 dark:hover:border-[#caf300]/50"
           )}
         >
           <Forklift size={16} />
@@ -320,8 +320,8 @@ export function Machines() {
             <div 
               key={machine.id} 
               className={clsx(
-                "bg-[#1e2020] border rounded-2xl overflow-hidden shadow-xl hover:border-[#caf300]/50 transition-all p-6 space-y-6 group relative",
-                machine.status === 'Maintenance' ? 'border-orange-500/50 bg-orange-500/5' : 'border-[#444932]'
+                "bg-white dark:bg-[#1e2020] border rounded-2xl overflow-hidden shadow-md dark:shadow-xl hover:border-[#4d6600]/50 dark:hover:border-[#caf300]/50 transition-all p-6 space-y-6 group relative",
+                machine.status === 'Maintenance' ? 'border-orange-500/50 bg-orange-50 dark:bg-orange-500/5' : 'border-[#d4d8cd] dark:border-[#444932]'
               )}
             >
                {machine.status === 'Maintenance' && (
@@ -330,14 +330,14 @@ export function Machines() {
                   </div>
                )}
                <div className="flex justify-between items-start">
-                 <div className="w-12 h-12 bg-[#caf300]/10 rounded-2xl flex items-center justify-center text-[#caf300] border border-[#caf300]/20">
+                 <div className="w-12 h-12 bg-[#caf300]/20 dark:bg-[#caf300]/10 rounded-2xl flex items-center justify-center text-[#4d6600] dark:text-[#caf300] border border-[#4d6600]/25 dark:border-[#caf300]/20">
                    <Forklift size={24} />
                  </div>
                  {machine.status !== 'Maintenance' && (
                    <span className={clsx(
                      "text-[9px] font-black tracking-widest px-2 py-1 rounded-lg border flex items-center gap-1",
-                     machine.status === 'Operational' ? 'bg-[#caf300]/10 text-[#caf300] border-[#caf300]/30' : 
-                     'bg-[#93000a]/10 text-[#ffb4ab] border-[#ffb4ab]/30'
+                     machine.status === 'Operational' ? 'bg-[#caf300]/15 dark:bg-[#caf300]/10 text-[#4d6600] dark:text-[#caf300] border-[#4d6600]/30 dark:border-[#caf300]/30' : 
+                     'bg-red-50 dark:bg-[#93000a]/10 text-red-700 dark:text-[#ffb4ab] border-red-300 dark:border-[#ffb4ab]/30'
                    )}>
                      {machine.status === 'Operational' ? 'OPERACIONAL' : 'FORA DE SERVIÇO'}
                    </span>
@@ -346,32 +346,32 @@ export function Machines() {
 
                <div>
                  <div className="flex justify-between items-start mb-1 gap-2">
-                   <h3 className="text-xl font-black italic text-white tracking-tighter uppercase leading-none truncate flex-1" title={`${machine.brand} ${machine.model}`}>{machine.brand} {machine.model}</h3>
+                   <h3 className="text-xl font-black italic text-[#141714] dark:text-white tracking-tighter uppercase leading-none truncate flex-1" title={`${machine.brand} ${machine.model}`}>{machine.brand} {machine.model}</h3>
                    {isOwn ? (
                      <span className="text-[9px] font-black tracking-widest px-2 py-1 bg-[#caf300] text-[#121414] rounded-lg border border-[#caf300] whitespace-nowrap">
                        FROTA PRÓPRIA
                      </span>
                    ) : (
-                     <span className="text-[9px] font-bold text-blue-400 px-2 py-1 bg-blue-400/10 border border-blue-400/20 rounded-lg tracking-widest uppercase whitespace-nowrap truncate max-w-[100px]">
+                     <span className="text-[9px] font-bold text-blue-700 dark:text-blue-400 px-2 py-1 bg-blue-50 dark:bg-blue-400/10 border border-blue-200 dark:border-blue-400/20 rounded-lg tracking-widest uppercase whitespace-nowrap truncate max-w-[100px]">
                        {customers.find(c => c.id === machine.customer_id)?.name.split(' ')[0] || '---'}
                      </span>
                    )}
                  </div>
-                 <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#c5c9ac] tracking-widest uppercase">SN: {machine.serial_number}</p>
+                 <p className="text-[10px] font-bold font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase">SN: {machine.serial_number}</p>
                </div>
 
                <div className="grid grid-cols-2 gap-4">
-                 <div className="bg-[#0c0f0f] border border-[#444932] p-3 rounded-xl">
-                   <p className="text-[9px] text-[#8f9378] font-bold mb-1 uppercase">Horímetro</p>
-                   <div className="flex items-center gap-2 text-white font-['JetBrains_Mono'] font-bold">
-                      <Gauge size={14} className="text-[#caf300]" />
+                 <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-3 rounded-xl">
+                   <p className="text-[9px] text-[#6b7361] dark:text-[#8f9378] font-bold mb-1 uppercase">Horímetro</p>
+                   <div className="flex items-center gap-2 text-[#141714] dark:text-white font-['JetBrains_Mono'] font-bold">
+                      <Gauge size={14} className="text-[#4d6600] dark:text-[#caf300]" />
                       {machine.current_hour_meter}h
                    </div>
                  </div>
-                 <div className="bg-[#0c0f0f] border border-[#444932] p-3 rounded-xl">
-                   <p className="text-[9px] text-[#8f9378] font-bold mb-1 uppercase">Capacidade</p>
-                   <div className="flex items-center gap-2 text-white font-['JetBrains_Mono'] font-bold">
-                      <Activity size={14} className="text-[#00ffff]" />
+                 <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-3 rounded-xl">
+                   <p className="text-[9px] text-[#6b7361] dark:text-[#8f9378] font-bold mb-1 uppercase">Capacidade</p>
+                   <div className="flex items-center gap-2 text-[#141714] dark:text-white font-['JetBrains_Mono'] font-bold">
+                      <Activity size={14} className="text-cyan-700 dark:text-[#00ffff]" />
                       {machine.load_capacity_tons}t
                    </div>
                  </div>
@@ -379,7 +379,7 @@ export function Machines() {
 
                <button 
                   onClick={() => setSelectedMachineForDetails(machine)}
-                  className="w-full flex items-center justify-center gap-2 text-[10px] font-bold text-[#c5c9ac] py-3 border border-[#444932] rounded-xl hover:bg-[#333535] hover:text-[#caf300] transition-all tracking-widest uppercase"
+                  className="w-full flex items-center justify-center gap-2 text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] py-3 border border-[#d4d8cd] dark:border-[#444932] rounded-xl hover:bg-[#eaede7] dark:hover:bg-[#333535] hover:text-[#4d6600] dark:hover:text-[#caf300] transition-all tracking-widest uppercase"
                >
                   <Info size={14} /> Detalhes Técnicos
                </button>
@@ -388,7 +388,7 @@ export function Machines() {
         })}
 
         {filteredMachines.length === 0 && !loading && (
-          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#444932] opacity-30 rounded-2xl">
+          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#d4d8cd] dark:border-[#444932] opacity-50 dark:opacity-30 rounded-2xl text-[#4a5142] dark:text-[#c5c9ac]">
              <Forklift size={48} className="mx-auto mb-4" />
              <p className="text-sm font-bold uppercase tracking-widest">Nenhum ativo correspondente encontrado</p>
           </div>
@@ -397,26 +397,26 @@ export function Machines() {
 
       {/* Modal Detalhes Técnicos */}
       {selectedMachineForDetails && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-           <div className="bg-[#1e2020] border border-[#444932] w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/55 dark:bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase text-xl">Prontuário Técnico</h3>
-                 <button onClick={() => setSelectedMachineForDetails(null)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setSelectedMachineForDetails(null)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
               
               <div className="p-8 space-y-8 overflow-y-auto max-h-[80vh]">
-                 <div className="flex items-center gap-4 border-b border-[#444932] pb-6">
+                 <div className="flex items-center gap-4 border-b border-[#d4d8cd] dark:border-[#444932] pb-6">
                     <div className="w-16 h-16 bg-[#caf300] rounded-2xl flex items-center justify-center text-[#121414]">
                        <Forklift size={32} />
                     </div>
                     <div>
-                       <h4 className="text-[10px] font-bold text-[#caf300] tracking-widest uppercase">Equipamento</h4>
-                       <p className="text-2xl font-black italic text-white uppercase tracking-tighter">
+                       <h4 className="text-[10px] font-bold text-[#4d6600] dark:text-[#caf300] tracking-widest uppercase">Equipamento</h4>
+                       <p className="text-2xl font-black italic text-[#141714] dark:text-white uppercase tracking-tighter">
                           {selectedMachineForDetails.brand} {selectedMachineForDetails.model}
                        </p>
-                       <p className="text-xs font-mono text-[#c5c9ac]">S/N: {selectedMachineForDetails.serial_number}</p>
+                       <p className="text-xs font-mono text-[#4a5142] dark:text-[#c5c9ac]">S/N: {selectedMachineForDetails.serial_number}</p>
                     </div>
                  </div>
 
@@ -452,7 +452,7 @@ export function Machines() {
                     )}
                     <button 
                        onClick={() => setSelectedMachineForDetails(null)}
-                       className="w-full py-4 bg-[#333535] text-white font-bold text-xs tracking-widest rounded-xl hover:bg-[#444932] transition-colors uppercase"
+                       className="w-full py-4 bg-[#e2e5de] dark:bg-[#333535] text-[#141714] dark:text-white font-bold text-xs tracking-widest rounded-xl hover:bg-[#d4d8cd] dark:hover:bg-[#444932] transition-colors uppercase"
                     >
                        Fechar Prontuário
                     </button>
@@ -464,29 +464,29 @@ export function Machines() {
 
       {/* Modal Cadastro de Máquina */}
       {showModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-           <div className="bg-[#1e2020] border border-[#444932] w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/55 dark:bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase text-xl">
                     {editingId ? 'Editar Ativo: Empilhadeira' : 'Novo Ativo: Empilhadeira'}
                  </h3>
-                 <button onClick={() => setShowModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
               
               <form onSubmit={handleSubmit} className="p-8 h-[70vh] overflow-y-auto space-y-6">
                  {error && (
-                   <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-red-500 text-xs font-bold uppercase tracking-widest">
+                   <div className="bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/50 p-4 rounded-xl text-red-700 dark:text-red-500 text-xs font-bold uppercase tracking-widest">
                      {error}
                    </div>
                  )}
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Toggle de Frota Própria */}
-                    <div className="col-span-full bg-[#0c0f0f] border border-[#444932] p-4 rounded-2xl flex items-center justify-between">
+                    <div className="col-span-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] p-4 rounded-2xl flex items-center justify-between">
                       <div>
-                        <h4 className="text-xs font-black text-white uppercase tracking-widest">Frota Própria</h4>
-                        <p className="text-[10px] text-[#c5c9ac] font-medium mt-1 font-sans">
+                        <h4 className="text-xs font-black text-[#141714] dark:text-white uppercase tracking-widest">Frota Própria</h4>
+                        <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] font-medium mt-1 font-sans">
                           Marque se esta empilhadeira pertence à frota da própria empresa (PD Empilhadeiras)
                         </p>
                       </div>
@@ -512,13 +512,13 @@ export function Machines() {
                         }}
                         className={clsx(
                           "w-12 h-6 rounded-full p-1 transition-colors duration-200 focus:outline-none flex items-center shrink-0",
-                          formData.is_own_fleet ? "bg-[#caf300]" : "bg-[#282a2b] border border-[#444932]"
+                          formData.is_own_fleet ? "bg-[#caf300]" : "bg-[#e2e5de] dark:bg-[#282a2b] border border-[#d4d8cd] dark:border-[#444932]"
                         )}
                       >
                         <span
                           className={clsx(
                             "w-4 h-4 rounded-full shadow-md transform duration-200 inline-block",
-                            formData.is_own_fleet ? "translate-x-6 bg-[#121414]" : "translate-x-0 bg-[#c5c9ac]"
+                            formData.is_own_fleet ? "translate-x-6 bg-[#121414]" : "translate-x-0 bg-[#6b7361] dark:bg-[#c5c9ac]"
                           )}
                         />
                       </button>
@@ -563,7 +563,7 @@ export function Machines() {
                           <button 
                             type="button"
                             onClick={() => setShowAddBrandModal(true)}
-                            className="bg-[#333535] border border-[#444932] text-[#caf300] p-3 rounded-xl hover:bg-[#444932] transition-all"
+                            className="bg-[#eaede7] dark:bg-[#333535] border border-[#d4d8cd] dark:border-[#444932] text-[#4d6600] dark:text-[#caf300] p-3 rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#444932] transition-all"
                           >
                             <Plus size={20} />
                           </button>
@@ -601,7 +601,7 @@ export function Machines() {
                                 alert('Selecione uma marca primeiro.');
                               }
                             }}
-                            className="bg-[#333535] border border-[#444932] text-[#caf300] p-3 rounded-xl hover:bg-[#444932] transition-all"
+                            className="bg-[#eaede7] dark:bg-[#333535] border border-[#d4d8cd] dark:border-[#444932] text-[#4d6600] dark:text-[#caf300] p-3 rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#444932] transition-all"
                           >
                             <Plus size={20} />
                           </button>
@@ -637,8 +637,8 @@ export function Machines() {
                        />
                     </Field>
 
-                    <div className="col-span-full border-t border-[#444932] pt-6 space-y-4">
-                       <h4 className="text-[10px] font-bold text-[#caf300] tracking-widest uppercase">Especificações do Projeto</h4>
+                    <div className="col-span-full border-t border-[#d4d8cd] dark:border-[#444932] pt-6 space-y-4">
+                       <h4 className="text-[10px] font-bold text-[#4d6600] dark:text-[#caf300] tracking-widest uppercase">Especificações do Projeto</h4>
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <Field label="Combustão / Energia">
                              <select 
@@ -668,7 +668,7 @@ export function Machines() {
                                      <button 
                                        type="button"
                                        onClick={() => setShowAddBatteryModal(true)}
-                                       className="bg-[#333535] border border-[#444932] text-[#caf300] p-3 rounded-xl hover:bg-[#444932] transition-all"
+                                       className="bg-[#eaede7] dark:bg-[#333535] border border-[#d4d8cd] dark:border-[#444932] text-[#4d6600] dark:text-[#caf300] p-3 rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#444932] transition-all"
                                      >
                                        <Plus size={20} />
                                      </button>
@@ -690,7 +690,7 @@ export function Machines() {
                                      <button 
                                        type="button"
                                        onClick={() => setShowAddChargerModal(true)}
-                                       className="bg-[#333535] border border-[#444932] text-[#caf300] p-3 rounded-xl hover:bg-[#444932] transition-all"
+                                       className="bg-[#eaede7] dark:bg-[#333535] border border-[#d4d8cd] dark:border-[#444932] text-[#4d6600] dark:text-[#caf300] p-3 rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#444932] transition-all"
                                      >
                                        <Plus size={20} />
                                      </button>
@@ -755,7 +755,7 @@ export function Machines() {
                     <button 
                       type="button"
                       onClick={() => setShowModal(false)}
-                      className="flex-1 py-4 border border-[#444932] text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#333535]"
+                      className="flex-1 py-4 border border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#eaede7] dark:hover:bg-[#333535]"
                     >
                       DESCARTAR
                     </button>
@@ -774,11 +774,11 @@ export function Machines() {
 
       {/* Modal Adicionar Marca */}
       {showAddBrandModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
-           <div className="bg-[#1e2020] border border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(202,243,0,0.1)]">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/60 dark:bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl dark:shadow-[0_0_50px_rgba(202,243,0,0.1)]">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase">Nova Marca</h3>
-                 <button onClick={() => setShowAddBrandModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowAddBrandModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
@@ -803,11 +803,11 @@ export function Machines() {
 
       {/* Modal Adicionar Modelo */}
       {showAddModelModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
-           <div className="bg-[#1e2020] border border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(202,243,0,0.1)]">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/60 dark:bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl dark:shadow-[0_0_50px_rgba(202,243,0,0.1)]">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase">Novo Modelo</h3>
-                 <button onClick={() => setShowAddModelModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowAddModelModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
@@ -839,11 +839,11 @@ export function Machines() {
 
       {/* Modal Adicionar Bateria */}
       {showAddBatteryModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
-           <div className="bg-[#1e2020] border border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(202,243,0,0.1)]">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/60 dark:bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl dark:shadow-[0_0_50px_rgba(202,243,0,0.1)]">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase">Nova Bateria</h3>
-                 <button onClick={() => setShowAddBatteryModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowAddBatteryModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
@@ -868,11 +868,11 @@ export function Machines() {
 
       {/* Modal Adicionar Carregador */}
       {showAddChargerModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
-           <div className="bg-[#1e2020] border border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(202,243,0,0.1)]">
-              <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+        <div className="fixed inset-0 bg-black/60 dark:bg-[#0c0f0f]/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
+           <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#caf300]/30 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl dark:shadow-[0_0_50px_rgba(202,243,0,0.1)]">
+              <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
                  <h3 className="font-black italic tracking-tighter uppercase">Novo Carregador</h3>
-                 <button onClick={() => setShowAddChargerModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+                 <button onClick={() => setShowAddChargerModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                     <X size={20} />
                  </button>
               </div>
@@ -901,8 +901,8 @@ export function Machines() {
 function DetailItem({ label, value }: { label: string, value: string }) {
   return (
     <div className="space-y-1">
-      <p className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase">{label}</p>
-      <p className="text-sm font-bold text-white uppercase">{value}</p>
+      <p className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase">{label}</p>
+      <p className="text-sm font-bold text-[#141714] dark:text-white uppercase">{value}</p>
     </div>
   );
 }
@@ -910,9 +910,9 @@ function DetailItem({ label, value }: { label: string, value: string }) {
 function Field({ label, children, required, className = '' }: any) {
   return (
     <div className={clsx("space-y-1.5", className)}>
-      <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase flex items-center gap-1">
+      <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase flex items-center gap-1">
         {label}
-        {required && <span className="text-[#ffb4ab]">*</span>}
+        {required && <span className="text-red-600 dark:text-[#ffb4ab]">*</span>}
       </label>
       {children}
     </div>

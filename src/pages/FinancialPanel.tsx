@@ -128,11 +128,11 @@ export function FinancialPanel() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white uppercase">Painel Financeiro</h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Relatório de faturamento e fluxo de caixa industrial</p>
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase">Painel Financeiro</h2>
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Relatório de faturamento e fluxo de caixa industrial</p>
         </div>
         
-        <button className="bg-[#caf300] text-[#121414] px-6 py-3 font-bold text-[10px] tracking-widest flex items-center gap-2 hover:brightness-110 shadow-lg rounded-xl">
+        <button className="bg-[#caf300] text-[#121414] px-6 py-3 font-bold text-[10px] tracking-widest flex items-center gap-2 hover:brightness-110 shadow-lg rounded-xl cursor-pointer">
           <Download size={14} /> EXPORTAR RELATÓRIO CSV
         </button>
       </div>
@@ -144,46 +144,46 @@ export function FinancialPanel() {
           value={`R$ ${totalHourlyRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
           sub={`${totalWorkHours.toFixed(1)}h × R$ ${hourlyRate.toFixed(2)}/h`}
           icon={Timer}
-          color="text-[#caf300]"
+          color="text-[#4d6600] dark:text-[#caf300]"
         />
         <FinanceCard 
           label="RECEITA TOTAL (PEÇAS + MÃO DE OBRA)" 
           value={`R$ ${totalRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
           sub="Soma de todas as OS concluídas"
           icon={TrendingUp}
-          color="text-[#caf300]"
+          color="text-[#4d6600] dark:text-[#caf300]"
         />
         <FinanceCard 
           label="VALOR RECEBIDO" 
           value={`R$ ${paidTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
           sub="Transações confirmadas"
           icon={CheckCircle2}
-          color="text-[#00ffff]"
+          color="text-cyan-700 dark:text-[#00ffff]"
         />
         <FinanceCard 
           label="PENDENTE FATURAMENTO" 
           value={`R$ ${pendingTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} 
           sub="Aguardando liquidação"
           icon={Clock}
-          color="text-[#ffbf00]"
+          color="text-amber-600 dark:text-[#ffbf00]"
         />
       </div>
 
       {/* Valor Hora Informativo */}
       {hourlyRate > 0 && (
-        <div className="bg-[#282a2b] border border-[#444932] rounded-xl px-6 py-3 flex items-center gap-3">
-          <Wrench size={16} className="text-[#caf300]" />
-          <span className="text-[10px] font-bold text-[#c5c9ac] tracking-widest uppercase font-['JetBrains_Mono']">
-            VALOR HORA CONFIGURADO: <span className="text-[#caf300]">R$ {hourlyRate.toFixed(2)}</span>
-            {' '}• TOTAL HORAS LANÇADAS: <span className="text-white">{totalWorkHours.toFixed(1)}h</span>
+        <div className="bg-[#eaede7] dark:bg-[#282a2b] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-6 py-3 flex items-center gap-3">
+          <Wrench size={16} className="text-[#4d6600] dark:text-[#caf300]" />
+          <span className="text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase font-['JetBrains_Mono']">
+            VALOR HORA CONFIGURADO: <span className="text-[#4d6600] dark:text-[#caf300]">R$ {hourlyRate.toFixed(2)}</span>
+            {' '}• TOTAL HORAS LANÇADAS: <span className="text-[#141714] dark:text-white">{totalWorkHours.toFixed(1)}h</span>
           </span>
         </div>
       )}
 
       {/* Tabela de OS */}
-      <div className="bg-[#1e2020] border border-[#444932] rounded-2xl overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-[#444932] bg-[#282a2b] flex flex-wrap items-center justify-between gap-4">
-           <div className="flex border border-[#444932] overflow-hidden shadow-inner rounded-xl">
+      <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden shadow-sm dark:shadow-xl">
+        <div className="p-4 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex flex-wrap items-center justify-between gap-4">
+           <div className="flex border border-[#d4d8cd] dark:border-[#444932] overflow-hidden shadow-inner rounded-xl">
               <FilterBtn label="TODOS" active={statusFilter === 'All'} onClick={() => setStatusFilter('All')} />
               <FilterBtn label="PAGOS" active={statusFilter === 'Paid'} onClick={() => setStatusFilter('Paid')} />
               <FilterBtn label="PENDENTES" active={statusFilter === 'Pending'} onClick={() => setStatusFilter('Pending')} />
@@ -191,20 +191,20 @@ export function FinancialPanel() {
            
            <div className="flex flex-wrap items-end gap-3">
              {/* Busca por cliente */}
-             <div className="flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-3 py-1 w-full max-w-xs">
-               <Search size={14} className="text-[#c5c9ac] mr-2" />
+             <div className="flex items-center bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-3 py-1 w-full max-w-xs">
+               <Search size={14} className="text-[#6b7361] dark:text-[#c5c9ac] mr-2" />
                <input 
                  type="text" 
                  placeholder="BUSCAR POR CLIENTE..." 
                  value={customerSearch}
                  onChange={(e) => setCustomerSearch(e.target.value)}
-                 className="bg-transparent border-none focus:ring-0 text-[10px] text-white w-full uppercase" 
+                 className="bg-transparent border-none focus:ring-0 text-[10px] text-[#141714] dark:text-white w-full uppercase outline-none" 
                />
              </div>
 
              {/* Date Start */}
              <div className="space-y-0.5 relative">
-               <label className="text-[8px] font-bold text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
+               <label className="text-[8px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
                  <Calendar size={8} /> Início
                </label>
                <div className="relative">
@@ -215,7 +215,7 @@ export function FinancialPanel() {
                    onChange={(e) => setDateStart(e.target.value)}
                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                  />
-                 <div className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-2 py-1 rounded-lg pointer-events-none min-w-[80px] text-center">
+                 <div className="bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-2 py-1 rounded-lg pointer-events-none min-w-[80px] text-center">
                    {dateStart ? dateStart.split('-').reverse().join('/') : 'DD/MM/AAAA'}
                  </div>
                </div>
@@ -223,7 +223,7 @@ export function FinancialPanel() {
 
              {/* Date End */}
              <div className="space-y-0.5 relative">
-               <label className="text-[8px] font-bold text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
+               <label className="text-[8px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase flex items-center gap-1">
                  <Calendar size={8} /> Fim
                </label>
                <div className="relative">
@@ -234,7 +234,7 @@ export function FinancialPanel() {
                    onChange={(e) => setDateEnd(e.target.value)}
                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                  />
-                 <div className="bg-[#0c0f0f] border border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#e2e2e2] px-2 py-1 rounded-lg pointer-events-none min-w-[80px] text-center">
+                 <div className="bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] px-2 py-1 rounded-lg pointer-events-none min-w-[80px] text-center">
                    {dateEnd ? dateEnd.split('-').reverse().join('/') : 'DD/MM/AAAA'}
                  </div>
                </div>
@@ -245,7 +245,7 @@ export function FinancialPanel() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-[#333535] text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#444932]">
+              <tr className="bg-[#e2e5de] dark:bg-[#333535] text-[#4a5142] dark:text-[#c5c9ac] text-[10px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                 <th className="px-6 py-4">ID FATURA</th>
                 <th className="px-6 py-4">OS / TÍTULO</th>
                 <th className="px-6 py-4 text-right">HORAS</th>
@@ -257,7 +257,7 @@ export function FinancialPanel() {
                 <th className="px-6 py-4 text-right">AÇÕES</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#444932]/30 font-['JetBrains_Mono'] text-xs">
+            <tbody className="divide-y divide-[#d4d8cd] dark:divide-[#444932]/30 font-['JetBrains_Mono'] text-xs">
               {filteredOrders.map((os) => {
                 const osHourlyValue = Number(os.work_hours || 0) * hourlyRate;
                 const osPartsValue = Number(os.total_value || 0);
@@ -266,30 +266,30 @@ export function FinancialPanel() {
 
                 return (
                 <React.Fragment key={os.id}>
-                  <tr className="hover:bg-[#333535] transition-colors">
-                    <td className="px-6 pt-4 pb-1 text-[#caf300]">#INV-{os.id.slice(0, 6).toUpperCase()}</td>
+                  <tr className="hover:bg-[#f1f3ef] dark:hover:bg-[#333535] transition-colors">
+                    <td className="px-6 pt-4 pb-1 text-[#4d6600] dark:text-[#caf300] font-bold">#INV-{os.id.slice(0, 6).toUpperCase()}</td>
                     <td className="px-6 pt-4 pb-1">
-                       <p className="font-bold text-[#e2e2e2] uppercase">{os.title}</p>
+                       <p className="font-bold text-[#141714] dark:text-[#e2e2e2] uppercase">{os.title}</p>
                     </td>
-                    <td className="px-6 pt-4 pb-1 text-right text-[#00bcd4] font-bold">
+                    <td className="px-6 pt-4 pb-1 text-right text-cyan-700 dark:text-[#00bcd4] font-bold">
                        {Number(os.work_hours || 0).toFixed(1)}h
                     </td>
-                    <td className="px-6 pt-4 pb-1 text-right text-[#c5c9ac]">
+                    <td className="px-6 pt-4 pb-1 text-right text-[#4a5142] dark:text-[#c5c9ac]">
                        R$ {osHourlyValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 pt-4 pb-1 text-right text-[#c5c9ac]">
+                    <td className="px-6 pt-4 pb-1 text-right text-[#4a5142] dark:text-[#c5c9ac]">
                        R$ {osPartsValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 pt-4 pb-1 text-right font-bold text-white">
+                    <td className="px-6 pt-4 pb-1 text-right font-bold text-[#141714] dark:text-white">
                        R$ {osTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 pt-4 pb-1 text-[#c5c9ac]">
+                    <td className="px-6 pt-4 pb-1 text-[#4a5142] dark:text-[#c5c9ac]">
                        {format(new Date(os.updated_at), 'dd/MM/yyyy')}
                     </td>
                     <td className="px-6 pt-4 pb-1 text-center">
                        <span className={clsx(
                          "px-3 py-1 font-black text-[10px] tracking-widest rounded",
-                         os.is_paid ? "bg-[#caf300]/20 text-[#caf300] border border-[#caf300]" : "bg-[#93000a] text-white"
+                         os.is_paid ? "bg-[#caf300]/25 dark:bg-[#caf300]/20 text-[#4d6600] dark:text-[#caf300] border border-[#a8ca00] dark:border-[#caf300]" : "bg-red-100 dark:bg-[#93000a] text-red-700 dark:text-white border border-red-300 dark:border-transparent"
                        )}>
                           {os.is_paid ? 'LIQUIDADO' : 'PENDENTE'}
                        </span>
@@ -298,10 +298,10 @@ export function FinancialPanel() {
                        <button 
                          onClick={() => togglePaidStatus(os.id, os.is_paid)}
                          className={clsx(
-                           "px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase transition-all active:scale-95 rounded-lg",
+                           "px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase transition-all active:scale-95 rounded-lg cursor-pointer",
                            os.is_paid 
-                             ? "bg-[#93000a]/20 text-[#ffb4ab] hover:bg-[#93000a] hover:text-white border border-[#93000a]/50"
-                             : "bg-[#caf300]/20 text-[#caf300] hover:bg-[#caf300] hover:text-[#121414] border border-[#caf300]/50"
+                             ? "bg-red-50 dark:bg-[#93000a]/20 text-red-700 dark:text-[#ffb4ab] hover:bg-red-600 dark:hover:bg-[#93000a] hover:text-white border border-red-300 dark:border-[#93000a]/50"
+                             : "bg-[#caf300]/20 text-[#4d6600] dark:text-[#caf300] hover:bg-[#caf300] hover:text-[#121414] border border-[#a8ca00] dark:border-[#caf300]/50"
                          )}
                        >
                           {os.is_paid ? 'ESTORNAR' : 'LIQUIDAR'}
@@ -310,9 +310,9 @@ export function FinancialPanel() {
                   </tr>
                   {/* Linha extra com nome do cliente */}
                   {customerName && (
-                    <tr className="hover:bg-[#333535] transition-colors">
+                    <tr className="hover:bg-[#f1f3ef] dark:hover:bg-[#333535] transition-colors">
                       <td colSpan={9} className="px-6 pb-3 pt-0">
-                        <span className="text-[9px] font-bold text-[#caf300]/70 tracking-widest uppercase">
+                        <span className="text-[9px] font-bold text-[#4d6600]/80 dark:text-[#caf300]/70 tracking-widest uppercase">
                           CLIENTE: {customerName}
                         </span>
                       </td>
@@ -325,7 +325,7 @@ export function FinancialPanel() {
           </table>
           
           {filteredOrders.length === 0 && (
-             <div className="py-20 text-center text-[#c5c9ac] opacity-50 space-y-2">
+             <div className="py-20 text-center text-[#6b7361] dark:text-[#c5c9ac] opacity-60 space-y-2">
                 <Briefcase size={32} className="mx-auto" />
                 <p className="text-[10px] font-bold uppercase tracking-widest">Nenhuma fatura encontrada</p>
              </div>
@@ -338,13 +338,13 @@ export function FinancialPanel() {
 
 function FinanceCard({ label, value, sub, icon: Icon, color }: any) {
   return (
-    <div className="bg-[#1e2020] border border-[#444932] p-6 group rounded-2xl shadow-lg hover:border-[#caf300]/50 transition-all">
+    <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] p-6 group rounded-2xl shadow-sm dark:shadow-lg hover:border-[#a8ca00] dark:hover:border-[#caf300]/50 transition-all">
       <div className="flex justify-between items-start mb-6">
-        <span className="text-[10px] font-bold text-[#c5c9ac] tracking-widest uppercase font-['JetBrains_Mono']">{label}</span>
+        <span className="text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase font-['JetBrains_Mono']">{label}</span>
         <Icon size={18} className={color} />
       </div>
       <p className={clsx("text-2xl font-black italic tracking-tighter mb-1", color)}>{value}</p>
-      <p className="text-[10px] text-[#c5c9ac] font-bold tracking-tight uppercase">{sub}</p>
+      <p className="text-[10px] text-[#6b7361] dark:text-[#c5c9ac] font-bold tracking-tight uppercase">{sub}</p>
     </div>
   );
 }
@@ -354,8 +354,8 @@ function FilterBtn({ label, active, onClick }: any) {
     <button 
       onClick={onClick}
       className={clsx(
-        "px-4 py-2 text-[9px] font-bold tracking-widest transition-all",
-        active ? "bg-[#caf300] text-[#121414]" : "bg-[#121414] text-[#c5c9ac] hover:bg-[#333535]"
+        "px-4 py-2 text-[9px] font-bold tracking-widest transition-all cursor-pointer",
+        active ? "bg-[#caf300] text-[#121414]" : "bg-[#f8f9f7] dark:bg-[#121414] text-[#4a5142] dark:text-[#c5c9ac] hover:bg-[#e2e5de] dark:hover:bg-[#333535]"
       )}
     >
       {label}

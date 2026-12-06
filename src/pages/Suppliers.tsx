@@ -64,8 +64,8 @@ export function Suppliers() {
     setEditingId(supplier.id);
     setFormData({
       name: supplier.name,
-      tax_id: supplier.tax_id,
-      phone: supplier.phone || '',
+      tax_id: maskCNPJ(supplier.tax_id),
+      phone: maskPhone(supplier.phone || ''),
       contact_email: supplier.contact_email || ''
     });
     setError(null);
@@ -105,6 +105,39 @@ export function Suppliers() {
 
     if (!nameUpper || !taxClean) {
       setError('Razão Social e CNPJ são campos obrigatórios.');
+      setLoading(false);
+      return;
+    }
+
+    // Regra: Validar se o CNPJ tem 14 dígitos
+    if (taxClean.length !== 14) {
+      setError('O CNPJ deve conter exatamente 14 números.');
+      setLoading(false);
+      return;
+    }
+
+    // Regra: Validação matemática do algoritmo do CNPJ
+    if (!isValidCNPJ(taxClean)) {
+      setError('O CNPJ fornecido é inválido. Verifique os dígitos verificadores.');
+      setLoading(false);
+      return;
+    }
+
+    // Regra: Validar e-mail se informado
+    const emailTrim = formData.contact_email.trim();
+    if (emailTrim) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailTrim)) {
+        setError('O Email de Contato fornecido é inválido.');
+        setLoading(false);
+        return;
+      }
+    }
+
+    // Regra: Validar telefone com DDD se informado
+    const phoneClean = formData.phone.replace(/\D/g, "");
+    if (phoneClean && phoneClean.length !== 10 && phoneClean.length !== 11) {
+      setError('O Telefone de Contato deve conter 10 dígitos (fixo) ou 11 dígitos (celular), incluindo o DDD.');
       setLoading(false);
       return;
     }
@@ -161,15 +194,15 @@ export function Suppliers() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black italic tracking-tighter text-white uppercase flex items-center gap-2">
-            <Truck className="text-[#caf300]" size={28} /> Fornecedores de Peças
+          <h2 className="text-3xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase flex items-center gap-2">
+            <Truck className="text-[#4d6600] dark:text-[#caf300]" size={28} /> Fornecedores de Peças
           </h2>
-          <p className="text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Cadastro e Gestão de Fornecedores Homologados e Distribuidores</p>
+          <p className="text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase tracking-widest">Cadastro e Gestão de Fornecedores Homologados e Distribuidores</p>
         </div>
         
         <button 
           onClick={handleNew}
-          className="bg-[#caf300] text-[#121414] px-6 py-3 font-black text-xs tracking-widest flex items-center gap-2 hover:brightness-110 shadow-lg rounded-xl"
+          className="bg-[#caf300] text-[#121414] px-6 py-3 font-black text-xs tracking-widest flex items-center gap-2 hover:brightness-105 shadow-sm rounded-xl"
         >
           <Plus size={16} /> NOVO FORNECEDOR
         </button>
@@ -177,30 +210,30 @@ export function Suppliers() {
 
       {/* Alert Messaging */}
       {success && (
-        <div className="bg-emerald-950/80 border border-emerald-500/50 p-4 rounded-xl text-emerald-400 text-xs font-bold uppercase tracking-widest">
+        <div className="bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-500/50 p-4 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-widest">
           {success}
         </div>
       )}
 
       {error && (
-        <div className="bg-red-950/80 border border-red-500/50 p-4 rounded-xl text-red-400 text-xs font-bold uppercase tracking-widest">
+        <div className="bg-red-50 dark:bg-red-950/80 border border-red-300 dark:border-red-500/50 p-4 rounded-xl text-red-700 dark:text-red-400 text-xs font-bold uppercase tracking-widest">
           {error}
         </div>
       )}
 
       {/* search field */}
-      <div className="flex bg-[#1e2020] border border-[#444932] p-4 rounded-2xl select-none">
-        <div className="flex-1 flex items-center bg-[#0c0f0f] border border-[#444932] rounded-xl px-4 py-2.5">
-          <Search size={16} className="text-[#c5c9ac] mr-2" />
+      <div className="flex bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] p-4 rounded-2xl select-none shadow-sm dark:shadow-none">
+        <div className="flex-1 flex items-center bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-4 py-2.5">
+          <Search size={16} className="text-[#4a5142] dark:text-[#c5c9ac] mr-2" />
           <input
             type="text"
             placeholder="BUSCAR FORNECEDORES POR NOME, CNPJ, EMAIL OU TELEFONE..."
-            className="bg-transparent border-none focus:ring-0 text-xs font-bold font-['JetBrains_Mono'] text-[#e2e2e2] w-full placeholder-[#c5c9ac]/30 outline-none uppercase"
+            className="bg-transparent border-none focus:ring-0 text-xs font-bold font-['JetBrains_Mono'] text-[#141714] dark:text-[#e2e2e2] w-full placeholder:text-[#6b7361] dark:placeholder-[#c5c9ac]/30 outline-none uppercase"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="text-[#c5c9ac] hover:text-white transition-colors">
+            <button onClick={() => setSearchQuery('')} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
               <X size={16} />
             </button>
           )}
@@ -210,53 +243,53 @@ export function Suppliers() {
       {/* Main Grid List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
-          <div className="col-span-full py-20 flex flex-col items-center justify-center gap-3 text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
-            <Loader2 className="animate-spin text-[#caf300]" size={36} />
+          <div className="col-span-full py-20 flex flex-col items-center justify-center gap-3 text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] text-xs uppercase animate-pulse">
+            <Loader2 className="animate-spin text-[#4d6600] dark:text-[#caf300]" size={36} />
             <span>Carregando dados de parceiros homologados...</span>
           </div>
         ) : filteredSuppliers.length === 0 ? (
-          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#444932] opacity-30 rounded-3xl">
-             <Truck size={48} className="mx-auto mb-4 text-[#caf300]" />
+          <div className="col-span-full py-20 text-center border-2 border-dashed border-[#d4d8cd] dark:border-[#444932] opacity-60 rounded-3xl text-[#4a5142] dark:text-[#c5c9ac]">
+             <Truck size={48} className="mx-auto mb-4 text-[#4d6600] dark:text-[#caf300]" />
              <p className="text-sm font-semibold uppercase tracking-widest">Nenhum fornecedor registrado correspondente</p>
           </div>
         ) : (
           filteredSuppliers.map((supplier) => (
             <div 
               key={supplier.id}
-              className="bg-[#1e2020] border border-[#444932] p-6 rounded-2xl flex flex-col justify-between hover:border-[#caf300]/40 transition-all shadow-xl gap-6"
+              className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] p-6 rounded-2xl flex flex-col justify-between hover:border-[#4d6600]/40 dark:hover:border-[#caf300]/40 transition-all shadow-sm dark:shadow-xl gap-6"
             >
               <div className="space-y-4">
                 <div className="flex justify-between items-start gap-4">
-                  <div className="w-10 h-10 bg-[#caf300]/10 rounded-xl flex items-center justify-center text-[#caf300] shrink-0">
+                  <div className="w-10 h-10 bg-[#caf300]/20 dark:bg-[#caf300]/10 rounded-xl flex items-center justify-center text-[#4d6600] dark:text-[#caf300] shrink-0">
                     <Truck size={20} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[9px] font-bold font-['JetBrains_Mono'] text-[#caf300] uppercase tracking-widest">
+                    <p className="text-[9px] font-bold font-['JetBrains_Mono'] text-[#4d6600] dark:text-[#caf300] uppercase tracking-widest">
                       CNPJ: {supplier.tax_id || '---'}
                     </p>
-                    <h3 className="text-base font-black italic text-white uppercase tracking-tighter truncate mt-0.5" title={supplier.name}>
+                    <h3 className="text-base font-black italic text-[#141714] dark:text-white uppercase tracking-tighter truncate mt-0.5" title={supplier.name}>
                       {supplier.name}
                     </h3>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[#444932]/50 text-xs text-gray-300">
+                <div className="space-y-2 pt-2 border-t border-[#d4d8cd] dark:border-[#444932]/50 text-xs text-[#4a5142] dark:text-gray-300">
                   <div className="flex items-center gap-2">
-                    <Mail size={13} className="text-[#c5c9ac]" />
+                    <Mail size={13} className="text-[#4a5142] dark:text-[#c5c9ac]" />
                     <span className="truncate">{supplier.contact_email || 'Sem email cadastrado'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Phone size={13} className="text-[#c5c9ac]" />
+                    <Phone size={13} className="text-[#4a5142] dark:text-[#c5c9ac]" />
                     <span>{supplier.phone || 'Sem telefone cadastrado'}</span>
                   </div>
                 </div>
               </div>
 
               {/* actions */}
-              <div className="pt-4 border-t border-[#444932] flex justify-end gap-2 shrink-0">
+              <div className="pt-4 border-t border-[#d4d8cd] dark:border-[#444932] flex justify-end gap-2 shrink-0">
                 <button
                   onClick={() => handleEdit(supplier)}
-                  className="p-2 border border-[#444932] text-[#c5c9ac] hover:text-[#caf300] hover:border-[#caf300]/40 rounded-lg transition-all"
+                  className="p-2 border border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#4d6600] dark:hover:text-[#caf300] hover:border-[#4d6600]/40 dark:hover:border-[#caf300]/40 rounded-lg transition-all"
                   title="Editar Fornecedor"
                 >
                   <Edit3 size={14} />
@@ -265,7 +298,7 @@ export function Suppliers() {
                 {isAdmin && (
                   <button
                     onClick={() => handleDelete(supplier.id, supplier.name)}
-                    className="p-2 border border-[#444932] text-red-450 hover:bg-[#ffb4ab]/10 hover:border-red-400/50 rounded-lg transition-all"
+                    className="p-2 border border-[#d4d8cd] dark:border-[#444932] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-[#ffb4ab]/10 hover:border-red-400/50 rounded-lg transition-all"
                     title="Excluir Registro"
                   >
                     <Trash2 size={14} />
@@ -279,22 +312,22 @@ export function Suppliers() {
 
       {/* Modal Cadastro/Edição de Fornecedores */}
       {showModal && (
-        <div className="fixed inset-0 bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e2020] border border-[#444932] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/50 dark:bg-[#0c0f0f]/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
             
-            <div className="p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center text-[#caf300]">
+            <div className="p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center text-[#4d6600] dark:text-[#caf300]">
               <h3 className="font-black italic tracking-tighter uppercase text-xl flex items-center gap-2">
                 <Truck size={20} />
                 {editingId ? 'Editar Fornecedor' : 'Cadastrar Fornecedor'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-[#c5c9ac] hover:text-white transition-colors">
+              <button onClick={() => setShowModal(false)} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors">
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {error && (
-                <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl text-red-500 text-xs font-bold uppercase tracking-widest">
+                <div className="bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/50 p-4 rounded-xl text-red-700 dark:text-red-500 text-xs font-bold uppercase tracking-widest">
                   {error}
                 </div>
               )}
@@ -302,8 +335,8 @@ export function Suppliers() {
               <div className="space-y-3">
                 {/* Name */}
                 <div>
-                  <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase block mb-1">
-                    Razão Social / Nome Fantasia <span className="text-red-400">*</span>
+                  <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase block mb-1">
+                    Razão Social / Nome Fantasia <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -317,8 +350,8 @@ export function Suppliers() {
 
                 {/* CNPJ */}
                 <div>
-                  <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase block mb-1">
-                    CNPJ <span className="text-red-400">*</span>
+                  <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase block mb-1">
+                    CNPJ <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -326,13 +359,13 @@ export function Suppliers() {
                     className="auth-input rounded-xl font-['JetBrains_Mono'] text-xs font-bold"
                     placeholder="00.000.000/0001-00"
                     value={formData.tax_id}
-                    onChange={(e) => setFormData({ ...formData, tax_id: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, tax_id: maskCNPJ(e.target.value) })}
                   />
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase block mb-1">
+                  <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase block mb-1">
                     Email de Contato
                   </label>
                   <input
@@ -346,15 +379,15 @@ export function Suppliers() {
 
                 {/* Phone */}
                 <div>
-                  <label className="text-[10px] font-bold text-[#8f9378] tracking-widest uppercase block mb-1">
+                  <label className="text-[10px] font-bold text-[#6b7361] dark:text-[#8f9378] tracking-widest uppercase block mb-1">
                     Telefone de Contato
                   </label>
                   <input
                     type="text"
                     className="auth-input rounded-xl text-xs font-bold font-['JetBrains_Mono']"
-                    placeholder="(11) 4002-8922"
+                    placeholder="(11) 94002-8922"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, phone: maskPhone(e.target.value) })}
                   />
                 </div>
               </div>
@@ -363,14 +396,14 @@ export function Suppliers() {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="flex-1 py-3 border border-[#444932] text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#333535] transition-all"
+                  className="flex-1 py-3 border border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] font-bold text-xs tracking-widest rounded-xl hover:bg-[#e2e5de] dark:hover:bg-[#333535] transition-all"
                 >
                   CANCELAR
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 py-3 bg-[#caf300] text-[#121414] font-bold text-xs tracking-widest rounded-xl hover:brightness-110 shadow-lg flex items-center justify-center gap-2 transition-all"
+                  className="flex-1 py-3 bg-[#caf300] text-[#121414] font-bold text-xs tracking-widest rounded-xl hover:brightness-105 shadow-sm flex items-center justify-center gap-2 transition-all"
                 >
                   {loading ? <Loader2 className="animate-spin" size={14} /> : 'SALVAR CADASTRO'}
                 </button>
@@ -387,4 +420,78 @@ function formatCNPJ(v: string) {
   v = v.replace(/\D/g, "");
   if (v.length > 14) v = v.substring(0, 14);
   return v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/g, "$1.$2.$3/$4-$5");
+}
+
+function maskCNPJ(value: string) {
+  const clean = value.replace(/\D/g, '');
+  if (clean.length === 0) return '';
+  
+  let masked = clean;
+  if (clean.length > 14) {
+    masked = clean.substring(0, 14);
+  }
+  
+  if (masked.length <= 2) {
+    return masked;
+  } else if (masked.length <= 5) {
+    return `${masked.slice(0, 2)}.${masked.slice(2)}`;
+  } else if (masked.length <= 8) {
+    return `${masked.slice(0, 2)}.${masked.slice(2, 5)}.${masked.slice(5)}`;
+  } else if (masked.length <= 12) {
+    return `${masked.slice(0, 2)}.${masked.slice(2, 5)}.${masked.slice(5, 8)}/${masked.slice(8)}`;
+  } else {
+    return `${masked.slice(0, 2)}.${masked.slice(2, 5)}.${masked.slice(5, 8)}/${masked.slice(8, 12)}-${masked.slice(12)}`;
+  }
+}
+
+function maskPhone(value: string) {
+  const clean = value.replace(/\D/g, '');
+  if (clean.length === 0) return '';
+  
+  let masked = clean;
+  if (clean.length > 11) {
+    masked = clean.substring(0, 11);
+  }
+  
+  if (masked.length <= 2) {
+    return `(${masked}`;
+  } else if (masked.length <= 6) {
+    return `(${masked.slice(0, 2)}) ${masked.slice(2)}`;
+  } else if (masked.length <= 10) {
+    return `(${masked.slice(0, 2)}) ${masked.slice(2, 6)}-${masked.slice(6)}`;
+  } else {
+    return `(${masked.slice(0, 2)}) ${masked.slice(2, 7)}-${masked.slice(7)}`;
+  }
+}
+
+function isValidCNPJ(cnpj: string): boolean {
+  const clean = cnpj.replace(/\D/g, '');
+  if (clean.length !== 14) return false;
+  
+  if (/^(\d)\1+$/.test(clean)) return false;
+  
+  let size = clean.length - 2;
+  let numbers = clean.substring(0, size);
+  const digits = clean.substring(size);
+  let sum = 0;
+  let pos = size - 7;
+  for (let i = size; i >= 1; i--) {
+    sum += Number(numbers.charAt(size - i)) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  let result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
+  if (result !== Number(digits.charAt(0))) return false;
+  
+  size = size + 1;
+  numbers = clean.substring(0, size);
+  sum = 0;
+  pos = size - 7;
+  for (let i = size; i >= 1; i--) {
+    sum += Number(numbers.charAt(size - i)) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
+  if (result !== Number(digits.charAt(1))) return false;
+  
+  return true;
 }

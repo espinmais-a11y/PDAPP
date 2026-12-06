@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
-import { Customer, Machine, Profile, OSStatus, ServiceOrder, ChecklistItem, ChecklistAnswer, ServiceOrderPhoto, UsedPart, InventoryItem } from '../types';
+import { Customer, Machine, Profile, OSStatus, ServiceOrder, ChecklistItem, ChecklistAnswer, ChecklistAnswerValue, ServiceOrderPhoto, UsedPart, InventoryItem } from '../types';
 import { 
   X, Loader2, AlertCircle, Clock, Trash2, Info, Wrench, ShieldCheck, 
   Camera, PenLine, MapPin, User, CheckCircle2, AlertTriangle, 
-  Plus, Upload, ImageIcon, RotateCcw, Save, ClipboardList
+  Plus, Upload, ImageIcon, RotateCcw, Save, ClipboardList, XCircle, MinusCircle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
@@ -61,7 +61,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
 
   // Checklist state
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
-  const [checklistAnswers, setChecklistAnswers] = useState<Record<string, 'ok' | 'pending'>>({});
+  const [checklistAnswers, setChecklistAnswers] = useState<Record<string, ChecklistAnswerValue>>({});
   const [savingChecklist, setSavingChecklist] = useState(false);
   const [newItemLabel, setNewItemLabel] = useState('');
   const [newItemPart, setNewItemPart] = useState('⚠️ Segurança, Sinalização e Organização');
@@ -227,7 +227,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
   async function fetchChecklistData(osId: string) {
     const { data } = await supabase.from('preventive_checklist_answers').select('*').eq('service_order_id', osId);
     if (data) {
-      const answersMap: Record<string, 'ok' | 'pending'> = {};
+      const answersMap: Record<string, ChecklistAnswerValue> = {};
       data.forEach((a: ChecklistAnswer) => { answersMap[a.item_id] = a.answer; });
       setChecklistAnswers(answersMap);
     }
@@ -252,17 +252,17 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
       }
     }
 
-     // Block finalization if preventive has pending or unanswered items
+     // Block finalization if preventive has pending/non-conforming or unanswered items
     if (formData.status === 'Maintenance Done' && formData.is_preventive && editingOrder) {
-      const hasPending = checklistItems.some(item => checklistAnswers[item.id] === 'pending');
+      const hasBlocking = checklistItems.some(item => checklistAnswers[item.id] === 'pending' || checklistAnswers[item.id] === 'non_conforming');
       const hasUnanswered = checklistItems.some(item => !checklistAnswers[item.id]);
       if (hasUnanswered) {
         setError('Não é possível finalizar: o questionário possui itens sem resposta.');
         setActiveTab('preventive');
         return;
       }
-      if (hasPending && formData.preventive_opinion === 'LIBERADO') {
-        setError('Inconsistência: Não é possível marcar o Parecer Final como LIBERADO enquanto houver itens PENDENTES.');
+      if (hasBlocking && formData.preventive_opinion === 'LIBERADO') {
+        setError('Inconsistência: Não é possível marcar o Parecer Final como LIBERADO enquanto houver itens PENDENTES ou NÃO CONFORMES.');
         setActiveTab('preventive');
         return;
       }
@@ -879,12 +879,13 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
     { value: 'Cancelled', label: 'CANCELADA' },
   ];
 
-  const inputClass = "w-full bg-[#0c0f0f] border border-[#444932] text-sm text-white px-4 py-3 rounded-xl focus:border-[#caf300] outline-none transition-all disabled:opacity-50";
-  const labelClass = "text-[10px] font-bold text-[#c5c9ac] tracking-widest uppercase";
+  const inputClass = "w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-sm text-[#141714] dark:text-white px-4 py-3 rounded-xl focus:border-[#4d6600] dark:focus:border-[#caf300] outline-none transition-all disabled:opacity-50";
+  const labelClass = "text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] tracking-widest uppercase";
 
-  const hasPendingChecklist = checklistItems.some(i => checklistAnswers[i.id] === 'pending');
+  const hasBlockingChecklist = checklistItems.some(i => checklistAnswers[i.id] === 'pending' || checklistAnswers[i.id] === 'non_conforming');
+  const hasAttentionChecklist = checklistItems.some(i => checklistAnswers[i.id] === 'attention');
   const hasUnansweredChecklist = checklistItems.some(i => !checklistAnswers[i.id]);
-  const checklistBlocking = formData.is_preventive && editingOrder && (hasPendingChecklist || hasUnansweredChecklist);
+  const checklistBlocking = formData.is_preventive && editingOrder && (hasUnansweredChecklist || !formData.preventive_opinion || (hasBlockingChecklist && formData.preventive_opinion === 'LIBERADO'));
 
   return (
     <AnimatePresence>
@@ -895,24 +896,24 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/55 dark:bg-black/80 backdrop-blur-sm"
           />
           
           <motion.div 
             initial={{ scale: 0.97, opacity: 0, y: 30 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.97, opacity: 0, y: 30 }}
-            className="bg-[#1e2020] border border-[#444932] w-full max-w-2xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10"
+            className="bg-white dark:bg-[#1e2020] border border-[#d4d8cd] dark:border-[#444932] w-full max-w-2xl rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10"
             style={{ maxHeight: '92vh' }}
           >
             {/* Header */}
-            <div className="p-4 md:p-6 border-b border-[#444932] bg-[#282a2b] flex justify-between items-center shrink-0">
+            <div className="p-4 md:p-6 border-b border-[#d4d8cd] dark:border-[#444932] bg-[#eaede7] dark:bg-[#282a2b] flex justify-between items-center shrink-0">
               <div>
-                <h3 className="text-lg md:text-xl font-black italic tracking-tighter text-white uppercase">
+                <h3 className="text-lg md:text-xl font-black italic tracking-tighter text-[#141714] dark:text-white uppercase">
                   {isReadOnly ? 'Detalhes da OS' : isEditing ? 'Editar OS' : 'Nova Ordem de Serviço'}
                 </h3>
                 {editingOrder && (
-                  <p className="text-[10px] text-[#c5c9ac] font-['JetBrains_Mono'] tracking-widest mt-0.5">
+                  <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] tracking-widest mt-0.5">
                     OS #{editingOrder.id.slice(0, 8).toUpperCase()}
                   </p>
                 )}
@@ -923,10 +924,10 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData({...formData, status: e.target.value as OSStatus})}
-                      className="bg-[#0c0f0f] border border-[#444932] text-[10px] sm:text-xs text-[#caf300] px-2 py-1.5 rounded-xl focus:border-[#caf300] outline-none transition-all font-black tracking-wider uppercase cursor-pointer max-w-[125px] sm:max-w-[180px]"
+                      className="bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-[10px] sm:text-xs text-[#4d6600] dark:text-[#caf300] px-2 py-1.5 rounded-xl focus:border-[#4d6600] dark:focus:border-[#caf300] outline-none transition-all font-black tracking-wider uppercase cursor-pointer max-w-[125px] sm:max-w-[180px]"
                     >
                       {statusOptions.map(opt => (
-                        <option key={opt.value} value={opt.value} className="text-white font-bold bg-[#1e2020] text-xs">{opt.label}</option>
+                        <option key={opt.value} value={opt.value} className="text-[#141714] dark:text-white font-bold bg-white dark:bg-[#1e2020] text-xs">{opt.label}</option>
                       ))}
                     </select>
 
@@ -945,20 +946,20 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                 {isEditing && isAdmin && (
                   <button 
                     onClick={handleDelete}
-                    className="text-[#ffb4ab] hover:text-white hover:bg-[#93000a] transition-all p-2 rounded-lg shrink-0"
+                    className="text-red-600 dark:text-[#ffb4ab] hover:text-white hover:bg-red-600 dark:hover:bg-[#93000a] transition-all p-2 rounded-lg shrink-0"
                     title="Excluir OS"
                   >
                     <Trash2 size={18} />
                   </button>
                 )}
-                <button onClick={onClose} className="text-[#c5c9ac] hover:text-white transition-colors p-1 shrink-0">
+                <button onClick={onClose} className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors p-1 shrink-0">
                   <X size={22} />
                 </button>
               </div>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-[#444932] bg-[#1a1c1c] shrink-0 overflow-x-auto">
+            <div className="flex border-b border-[#d4d8cd] dark:border-[#444932] bg-[#f4f5f2] dark:bg-[#1a1c1c] shrink-0 overflow-x-auto">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
@@ -966,8 +967,8 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                   className={clsx(
                     "flex items-center gap-1.5 px-3 md:px-5 py-3 text-[10px] md:text-xs font-bold tracking-widest whitespace-nowrap transition-all border-b-2 relative",
                     activeTab === tab.id
-                      ? "text-[#caf300] border-[#caf300] bg-[#1e2020]"
-                      : "text-[#c5c9ac] border-transparent hover:text-white hover:bg-[#282a2b]"
+                      ? "text-[#4d6600] dark:text-[#caf300] border-[#4d6600] dark:border-[#caf300] bg-white dark:bg-[#1e2020]"
+                      : "text-[#4a5142] dark:text-[#c5c9ac] border-transparent hover:text-[#141714] dark:hover:text-white hover:bg-[#eaede7] dark:hover:bg-[#282a2b]"
                   )}
                 >
                   <tab.icon size={13} />
@@ -982,14 +983,14 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
             {/* Alerts */}
             <div className="px-4 md:px-6 pt-4 space-y-2 shrink-0">
               {error && (
-                <div className="bg-red-500/10 border border-red-500/50 p-3 rounded-xl flex items-center gap-3 text-red-400 text-xs font-bold uppercase tracking-wide">
+                <div className="bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/50 p-3 rounded-xl flex items-center gap-3 text-red-700 dark:text-red-400 text-xs font-bold uppercase tracking-wide">
                   <AlertCircle size={16} className="shrink-0" />
                   <p>{error}</p>
                   <button onClick={() => setError(null)} className="ml-auto"><X size={14} /></button>
                 </div>
               )}
               {successMsg && (
-                <div className="bg-green-500/10 border border-green-500/50 p-3 rounded-xl flex items-center gap-3 text-green-400 text-xs font-bold uppercase tracking-wide">
+                <div className="bg-emerald-50 dark:bg-green-500/10 border border-emerald-300 dark:border-green-500/50 p-3 rounded-xl flex items-center gap-3 text-emerald-700 dark:text-green-400 text-xs font-bold uppercase tracking-wide">
                   <CheckCircle2 size={16} className="shrink-0" />
                   <p>{successMsg}</p>
                 </div>
@@ -1003,7 +1004,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
               {activeTab === 'info' && (
                 <div className="p-4 md:p-6 space-y-5">
                   {!isEditing ? (
-                    <div className="text-center py-12 opacity-40">
+                    <div className="text-center py-12 opacity-50 dark:opacity-40 text-[#4a5142] dark:text-[#c5c9ac]">
                       <Info size={36} className="mx-auto mb-3" />
                       <p className="text-sm font-bold uppercase tracking-widest">Crie a OS para ver os detalhes</p>
                     </div>
@@ -1033,41 +1034,41 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
 
                       {/* Client info */}
                       {customerDetail && (
-                        <div className="bg-[#0c0f0f] border border-[#444932] rounded-2xl p-4 space-y-3">
-                          <h4 className="text-[10px] font-black text-[#caf300] tracking-widest uppercase flex items-center gap-2">
+                        <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-4 space-y-3">
+                          <h4 className="text-[10px] font-black text-[#4d6600] dark:text-[#caf300] tracking-widest uppercase flex items-center gap-2">
                             <User size={12} /> DADOS DO CLIENTE
                           </h4>
                           <div className="grid grid-cols-2 gap-3 text-xs">
                             <div>
-                              <p className="text-[9px] text-[#c5c9ac] uppercase tracking-widest">Nome</p>
-                              <p className="font-bold text-white uppercase">{customerDetail.name}</p>
+                              <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">Nome</p>
+                              <p className="font-bold text-[#141714] dark:text-white uppercase">{customerDetail.name}</p>
                             </div>
                             <div>
-                              <p className="text-[9px] text-[#c5c9ac] uppercase tracking-widest">Telefone</p>
-                              <p className="font-bold text-white">{customerDetail.phone || customerDetail.whatsapp || '—'}</p>
+                              <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">Telefone</p>
+                              <p className="font-bold text-[#141714] dark:text-white">{customerDetail.phone || customerDetail.whatsapp || '—'}</p>
                             </div>
                             <div className="col-span-2">
-                              <p className="text-[9px] text-[#c5c9ac] uppercase tracking-widest">Endereço</p>
-                              <p className="font-bold text-white">
+                              <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">Endereço</p>
+                              <p className="font-bold text-[#141714] dark:text-white">
                                 {[customerDetail.street, customerDetail.number, customerDetail.neighborhood, customerDetail.city, customerDetail.state]
                                   .filter(Boolean).join(', ') || '—'}
                               </p>
                             </div>
                             <div>
-                              <p className="text-[9px] text-[#c5c9ac] uppercase tracking-widest">Equipamentos</p>
-                              <p className="font-bold text-[#caf300]">{customerMachineCount}</p>
+                              <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">Equipamentos</p>
+                              <p className="font-bold text-[#4d6600] dark:text-[#caf300]">{customerMachineCount}</p>
                             </div>
                             <div>
-                              <p className="text-[9px] text-[#c5c9ac] uppercase tracking-widest">OS Atendidas</p>
-                              <p className="font-bold text-[#caf300]">{customerOsCount}</p>
+                              <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">OS Atendidas</p>
+                              <p className="font-bold text-[#4d6600] dark:text-[#caf300]">{customerOsCount}</p>
                             </div>
                           </div>
                         </div>
                       )}
 
                       {/* Timeline */}
-                      <div className="bg-[#0c0f0f] border border-[#444932] rounded-2xl p-4 space-y-3">
-                        <h4 className="text-[10px] font-black text-[#caf300] tracking-widest uppercase flex items-center gap-2">
+                      <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-4 space-y-3">
+                        <h4 className="text-[10px] font-black text-[#4d6600] dark:text-[#caf300] tracking-widest uppercase flex items-center gap-2">
                           <Clock size={12} /> HISTÓRICO DE AÇÕES
                         </h4>
                         <div className="space-y-2.5">
@@ -1077,7 +1078,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                             label="OS CRIADA"
                             value={editingOrder?.created_at ? format(new Date(editingOrder.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : '—'}
                             sub={creatorName ? `Por: ${creatorName}` : undefined}
-                            color="text-[#c5c9ac]"
+                            color="text-[#4a5142] dark:text-[#c5c9ac]"
                           />
                           {/* Tecnico */}
                           {employees.find(e => e.id === editingOrder?.employee_id) && (
@@ -1085,7 +1086,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                               icon={<WrenchIcon />}
                               label="TÉCNICO RESPONSÁVEL"
                               value={employees.find(e => e.id === editingOrder?.employee_id)?.full_name?.toUpperCase() || '—'}
-                              color="text-[#00bcd4]"
+                              color="text-cyan-700 dark:text-[#00bcd4]"
                             />
                           )}
                           {/* Check-in */}
@@ -1095,7 +1096,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                               label="CHECK-IN"
                               value={format(new Date(editingOrder.check_in_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
                               sub={editingOrder.check_in_lat ? `📍 ${editingOrder.check_in_lat?.toFixed(4)}, ${editingOrder.check_in_lng?.toFixed(4)}` : undefined}
-                              color="text-[#caf300]"
+                              color="text-[#4d6600] dark:text-[#caf300]"
                             />
                           )}
                           {/* Check-out */}
@@ -1105,7 +1106,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                               label="CHECK-OUT"
                               value={format(new Date(editingOrder.check_out_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
                               sub={editingOrder.check_out_lat ? `📍 ${editingOrder.check_out_lat?.toFixed(4)}, ${editingOrder.check_out_lng?.toFixed(4)}` : undefined}
-                              color="text-[#00c853]"
+                              color="text-emerald-700 dark:text-[#00c853]"
                             />
                           )}
                         </div>
@@ -1119,7 +1120,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
               {activeTab === 'service' && (
                 <form onSubmit={handleSubmit} className="p-4 md:p-6 space-y-5">
                   {isReadOnly && (
-                    <div className="bg-[#caf300]/10 border border-[#caf300]/30 p-3 rounded-xl flex items-center gap-3 text-[#caf300] text-xs font-bold uppercase tracking-widest">
+                    <div className="bg-[#caf300]/15 dark:bg-[#caf300]/10 border border-[#4d6600]/30 dark:border-[#caf300]/30 p-3 rounded-xl flex items-center gap-3 text-[#4d6600] dark:text-[#caf300] text-xs font-bold uppercase tracking-widest">
                       <AlertCircle size={16} />
                       <p>Ordem finalizada — somente leitura.</p>
                     </div>
@@ -1132,22 +1133,22 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                       className={clsx(
                         "flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all",
                         formData.is_preventive
-                          ? "bg-[#7c3aed]/20 border-[#7c3aed]"
-                          : "bg-[#0c0f0f] border-[#444932] hover:border-[#7c3aed]/50"
+                          ? "bg-purple-50 dark:bg-[#7c3aed]/20 border-[#7c3aed]"
+                          : "bg-[#f8f9f7] dark:bg-[#0c0f0f] border-[#d4d8cd] dark:border-[#444932] hover:border-[#7c3aed]/50"
                       )}
                     >
                       <div className="flex items-center gap-3">
-                        <ShieldCheck size={18} className={formData.is_preventive ? "text-[#a78bfa]" : "text-[#c5c9ac]"} />
+                        <ShieldCheck size={18} className={formData.is_preventive ? "text-purple-700 dark:text-[#a78bfa]" : "text-[#4a5142] dark:text-[#c5c9ac]"} />
                         <div>
-                          <p className={clsx("text-xs font-bold uppercase tracking-widest", formData.is_preventive ? "text-[#a78bfa]" : "text-[#c5c9ac]")}>
+                          <p className={clsx("text-xs font-bold uppercase tracking-widest", formData.is_preventive ? "text-purple-700 dark:text-[#a78bfa]" : "text-[#4a5142] dark:text-[#c5c9ac]")}>
                             Manutenção Preventiva
                           </p>
-                          <p className="text-[9px] text-[#c5c9ac] mt-0.5">Ativa questionário de inspeção</p>
+                          <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5">Ativa questionário de inspeção</p>
                         </div>
                       </div>
                       <div className={clsx(
                         "w-12 h-6 rounded-full transition-all relative",
-                        formData.is_preventive ? "bg-[#7c3aed]" : "bg-[#333535]"
+                        formData.is_preventive ? "bg-[#7c3aed]" : "bg-[#d4d8cd] dark:bg-[#333535]"
                       )}>
                         <div className={clsx(
                           "absolute top-1 w-4 h-4 rounded-full bg-white transition-all",
@@ -1229,13 +1230,13 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                       onChange={(e) => setFormData({...formData, title: e.target.value.toUpperCase()})}
                       placeholder="Ex: Manutenção Preventiva — 500h"
                       disabled={isReadOnly}
-                      className={inputClass + " placeholder:text-[#444932] uppercase"}
+                      className={inputClass + " placeholder:text-[#8f9378] dark:placeholder:text-[#444932] uppercase"}
                     />
                   </div>
 
                   <div className="space-y-2">
                     <label className={labelClass + " flex items-center gap-2"}>
-                      <Clock size={12} className="text-[#caf300]" />
+                      <Clock size={12} className="text-[#4d6600] dark:text-[#caf300]" />
                       Horas de Trabalho
                     </label>
                     <input
@@ -1246,7 +1247,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                       onChange={(e) => setFormData({...formData, work_hours: parseFloat(e.target.value) || 0})}
                       placeholder="Ex: 4.5"
                       disabled={isReadOnly}
-                      className={inputClass + " placeholder:text-[#444932]"}
+                      className={inputClass + " placeholder:text-[#8f9378] dark:placeholder:text-[#444932]"}
                     />
                   </div>
 
@@ -1258,15 +1259,15 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                       rows={3}
                       placeholder="Descreva o serviço a ser realizado..."
                       disabled={isReadOnly}
-                      className={inputClass + " placeholder:text-[#444932] resize-none uppercase"}
+                      className={inputClass + " placeholder:text-[#8f9378] dark:placeholder:text-[#444932] resize-none uppercase"}
                     />
                   </div>
 
                   {/* Preventive blocking warning */}
                   {checklistBlocking && formData.status === 'Maintenance Done' && (
-                    <div className="bg-[#ffbf00]/10 border border-[#ffbf00]/50 p-3 rounded-xl flex items-center gap-3 text-[#ffbf00] text-xs font-bold uppercase tracking-wide">
+                    <div className="bg-amber-50 dark:bg-[#ffbf00]/10 border border-amber-400 dark:border-[#ffbf00]/50 p-3 rounded-xl flex items-center gap-3 text-amber-800 dark:text-[#ffbf00] text-xs font-bold uppercase tracking-wide">
                       <AlertTriangle size={16} className="shrink-0" />
-                      <p>Questionário preventivo com itens pendentes — finalização bloqueada.</p>
+                      <p>Questionário preventivo com pendências, não conformidades ou parecer pendente — verifique a aba Preventiva.</p>
                     </div>
                   )}
 
@@ -1275,7 +1276,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                     <button
                       type="button"
                       onClick={onClose}
-                      className="flex-1 px-4 py-3.5 text-xs font-bold text-[#c5c9ac] hover:text-white transition-colors uppercase tracking-widest border border-[#444932] rounded-xl hover:bg-[#282a2b]"
+                      className="flex-1 px-4 py-3.5 text-xs font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white transition-colors uppercase tracking-widest border border-[#d4d8cd] dark:border-[#444932] rounded-xl hover:bg-[#eaede7] dark:hover:bg-[#282a2b]"
                     >
                       {isReadOnly ? 'Fechar' : 'Cancelar'}
                     </button>
@@ -1308,8 +1309,8 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                   <div className="p-4 md:p-6 space-y-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-black text-white uppercase tracking-tight">Questionário de Inspeção</h4>
-                        <p className="text-[10px] text-[#c5c9ac] mt-0.5">Todas as questões são obrigatórias</p>
+                        <h4 className="text-sm font-black text-[#141714] dark:text-white uppercase tracking-tight">Questionário de Inspeção</h4>
+                        <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5">Todas as questões são obrigatórias</p>
                       </div>
                       {editingOrder && !isReadOnly && (
                         <button
@@ -1325,22 +1326,27 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
 
                     {/* Progress */}
                     {editingOrder && (
-                      <div className="bg-[#0c0f0f] rounded-xl p-3 space-y-2">
+                      <div className="bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-transparent rounded-xl p-3 space-y-2">
                         <div className="flex justify-between text-[9px] font-bold uppercase tracking-widest">
-                          <span className="text-[#c5c9ac]">Progresso</span>
-                          <span className="text-[#caf300]">
+                          <span className="text-[#4a5142] dark:text-[#c5c9ac]">Progresso</span>
+                          <span className="text-[#4d6600] dark:text-[#caf300]">
                             {Object.keys(checklistAnswers).length}/{checklistItems.length} respondidos
                           </span>
                         </div>
-                        <div className="h-1.5 bg-[#333535] rounded-full overflow-hidden">
+                        <div className="h-1.5 bg-[#d4d8cd] dark:bg-[#333535] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#caf300] rounded-full transition-all"
+                            className="h-full bg-[#4d6600] dark:bg-[#caf300] rounded-full transition-all"
                             style={{ width: `${checklistItems.length ? (Object.keys(checklistAnswers).length / checklistItems.length) * 100 : 0}%` }}
                           />
                         </div>
-                        {hasPendingChecklist && (
-                          <p className="text-[9px] text-[#ffbf00] font-bold uppercase tracking-wide flex items-center gap-1">
-                            <AlertTriangle size={10} /> Há itens marcados como pendentes — OS deve ser finalizada como BLOQUEADA.
+                        {hasBlockingChecklist && (
+                          <p className="text-[9px] text-amber-700 dark:text-[#ffbf00] font-bold uppercase tracking-wide flex items-center gap-1">
+                            <AlertTriangle size={10} /> Há itens marcados como PENDENTE ou NÃO CONFORME — OS deve ser finalizada como BLOQUEADA.
+                          </p>
+                        )}
+                        {!hasBlockingChecklist && hasAttentionChecklist && (
+                          <p className="text-[9px] text-yellow-700 dark:text-yellow-400 font-bold uppercase tracking-wide flex items-center gap-1">
+                            <AlertCircle size={10} /> Há itens marcados com ATENÇÃO — registre observações no laudo se necessário.
                           </p>
                         )}
                       </div>
@@ -1350,10 +1356,10 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                     <div className="space-y-6">
                       {Object.entries(groupedItems).map(([partName, items]) => (
                         <div key={partName} className="space-y-3">
-                          <div className="border-l-4 border-[#caf300] pl-3 py-1 bg-[#1e2020]/50 rounded-r-lg">
-                            <h5 className="text-[11px] font-black tracking-widest uppercase text-[#caf300]">{partName}</h5>
+                          <div className="border-l-4 border-[#4d6600] dark:border-[#caf300] pl-3 py-1 bg-[#eaede7] dark:bg-[#1e2020]/50 rounded-r-lg">
+                            <h5 className="text-[11px] font-black tracking-widest uppercase text-[#4d6600] dark:text-[#caf300]">{partName}</h5>
                             {partName.includes('Foto') || partName.includes('Fotográfico') ? (
-                              <p className="text-[10px] text-[#c5c9ac] italic mt-0.5 font-sans">
+                              <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] italic mt-0.5 font-sans">
                                 Instrução: Utilize o dispositivo para anexar as fotos reais do equipamento no momento da inspeção.
                               </p>
                             ) : null}
@@ -1369,9 +1375,12 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                   key={item.id}
                                   className={clsx(
                                     "border rounded-xl p-3 md:p-4 transition-all",
-                                    answer === 'ok' ? "bg-green-500/5 border-green-500/30" :
-                                    answer === 'pending' ? "bg-[#ffbf00]/5 border-[#ffbf00]/30" :
-                                    "bg-[#0c0f0f] border-[#444932]"
+                                    answer === 'ok' ? "bg-emerald-50 dark:bg-green-500/5 border-emerald-300 dark:border-green-500/30" :
+                                    answer === 'attention' ? "bg-yellow-50 dark:bg-yellow-400/5 border-yellow-300 dark:border-yellow-400/30" :
+                                    answer === 'pending' ? "bg-amber-50 dark:bg-[#ffbf00]/5 border-amber-300 dark:border-[#ffbf00]/30" :
+                                    answer === 'non_conforming' ? "bg-red-50 dark:bg-red-500/5 border-red-300 dark:border-red-500/30" :
+                                    answer === 'na' ? "bg-[#eaede7]/70 dark:bg-slate-500/5 border-[#b8bfb0] dark:border-slate-500/30" :
+                                    "bg-[#f8f9f7] dark:bg-[#0c0f0f] border-[#d4d8cd] dark:border-[#444932]"
                                   )}
                                 >
                                   {isEditingThis ? (
@@ -1379,14 +1388,14 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                       <textarea
                                         value={editingItemLabel}
                                         onChange={(e) => setEditingItemLabel(e.target.value)}
-                                        className="w-full bg-[#0c0f0f] border border-[#444932] text-xs text-white px-3 py-2 rounded-xl focus:border-[#7c3aed] outline-none text-left"
+                                        className="w-full bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs text-[#141714] dark:text-white px-3 py-2 rounded-xl focus:border-[#7c3aed] outline-none text-left"
                                         rows={2}
                                       />
                                       <div className="flex flex-col md:flex-row gap-3">
                                         <select
                                           value={editingItemPart}
                                           onChange={(e) => setEditingItemPart(e.target.value)}
-                                          className="bg-[#0c0f0f] border border-[#444932] text-xs text-white px-3 py-2 rounded-xl focus:border-[#7c3aed] outline-none flex-1"
+                                          className="bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs text-[#141714] dark:text-white px-3 py-2 rounded-xl focus:border-[#7c3aed] outline-none flex-1"
                                         >
                                           <option value="📷 Registro Fotográfico Inicial">📷 Registro Fotográfico Inicial</option>
                                           <option value="🔍 Estrutura e Aspecto Visual">🔍 Estrutura e Aspecto Visual</option>
@@ -1398,7 +1407,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                           <button
                                             type="button"
                                             onClick={() => setEditingItemId(null)}
-                                            className="px-3 py-2 rounded-lg bg-[#333535] text-white text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer"
+                                            className="px-3 py-2 rounded-lg bg-[#e2e5de] dark:bg-[#333535] text-[#141714] dark:text-white text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer"
                                           >
                                             Cancelar
                                           </button>
@@ -1416,7 +1425,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                     <div>
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-start gap-3 flex-1">
-                                          <p className="text-xs font-bold text-white leading-relaxed">{item.label}</p>
+                                          <p className="text-xs font-bold text-[#141714] dark:text-white leading-relaxed">{item.label}</p>
                                         </div>
                                         {isAdmin && !isReadOnly && (
                                           <div className="flex items-center gap-1 shrink-0">
@@ -1426,14 +1435,14 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                                 setEditingItemLabel(item.label);
                                                 setEditingItemPart(item.part || 'GERAL');
                                               }}
-                                              className="text-[#c5c9ac] hover:text-[#caf300] transition-colors p-1"
+                                              className="text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#4d6600] dark:hover:text-[#caf300] transition-colors p-1"
                                               title="Editar item"
                                             >
                                               <PenLine size={12} />
                                             </button>
                                             <button
                                               onClick={() => deleteChecklistItem(item.id)}
-                                              className="text-[#444932] hover:text-[#ffb4ab] transition-colors p-1"
+                                              className="text-[#6b7361] dark:text-[#444932] hover:text-red-600 dark:hover:text-[#ffb4ab] transition-colors p-1"
                                               title="Remover item"
                                             >
                                               <Trash2 size={12} />
@@ -1442,15 +1451,15 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                         )}
                                       </div>
                                       {!isReadOnly && (
-                                        <div className="flex gap-2 mt-3 justify-end md:justify-start">
+                                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mt-3">
                                           <button
                                             type="button"
                                             onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'ok' }))}
                                             className={clsx(
-                                              "flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border cursor-pointer",
+                                              "flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap",
                                               answer === 'ok'
-                                                ? "bg-green-500 text-black border-green-500 font-extrabold shadow-lg shadow-green-500/20"
-                                                : "bg-[#1e2020] border-[#444932] text-[#c5c9ac] hover:border-green-500/35"
+                                                ? "bg-emerald-600 dark:bg-green-500 text-white dark:text-black border-emerald-600 dark:border-green-500 font-extrabold shadow-md shadow-green-500/20"
+                                                : "bg-white dark:bg-[#1e2020] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-emerald-500/50"
                                             )}
                                           >
                                             <CheckCircle2 size={12} />
@@ -1458,26 +1467,73 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                           </button>
                                           <button
                                             type="button"
-                                            onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'pending' }))}
+                                            onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'attention' }))}
                                             className={clsx(
-                                              "flex-1 md:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border cursor-pointer",
-                                              answer === 'pending'
-                                                ? "bg-[#d97706] text-black border-[#d97706] font-extrabold shadow-lg shadow-amber-500/20"
-                                                : "bg-[#1e2020] border-[#444932] text-[#c5c9ac] hover:border-amber-500/35"
+                                              "flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap",
+                                              answer === 'attention'
+                                                ? "bg-yellow-400 text-[#121414] border-yellow-500 dark:border-yellow-400 font-extrabold shadow-md shadow-yellow-400/20"
+                                                : "bg-white dark:bg-[#1e2020] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-yellow-500/50"
                                             )}
                                           >
-                                            <AlertTriangle size={12} />
+                                            <AlertCircle size={12} />
+                                            ATENÇÃO
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'pending' }))}
+                                            className={clsx(
+                                              "flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap",
+                                              answer === 'pending'
+                                                ? "bg-[#d97706] text-white dark:text-black border-[#d97706] font-extrabold shadow-md shadow-amber-500/20"
+                                                : "bg-white dark:bg-[#1e2020] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-amber-500/50"
+                                            )}
+                                          >
+                                            <Clock size={12} />
                                             PENDENTE
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'non_conforming' }))}
+                                            className={clsx(
+                                              "flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap",
+                                              answer === 'non_conforming'
+                                                ? "bg-red-600 dark:bg-red-500 text-white border-red-600 dark:border-red-500 font-extrabold shadow-md shadow-red-500/20"
+                                                : "bg-white dark:bg-[#1e2020] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-red-500/50"
+                                            )}
+                                          >
+                                            <XCircle size={12} />
+                                            NÃO CONFORME
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setChecklistAnswers(prev => ({ ...prev, [item.id]: 'na' }))}
+                                            className={clsx(
+                                              "col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer whitespace-nowrap",
+                                              answer === 'na'
+                                                ? "bg-[#6b7361] dark:bg-slate-600 text-white border-[#6b7361] dark:border-slate-500 font-extrabold shadow-md shadow-slate-500/20"
+                                                : "bg-white dark:bg-[#1e2020] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-slate-500/50"
+                                            )}
+                                          >
+                                            <MinusCircle size={12} />
+                                            N/A
                                           </button>
                                         </div>
                                       )}
                                       {isReadOnly && answer && (
                                         <div className="mt-2">
                                           <span className={clsx(
-                                            "px-2 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg",
-                                            answer === 'ok' ? "bg-green-500/20 text-green-400" : "bg-amber-500/20 text-amber-500"
+                                            "px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg inline-block",
+                                            answer === 'ok' ? "bg-emerald-100 dark:bg-green-500/20 text-emerald-700 dark:text-green-400" :
+                                            answer === 'attention' ? "bg-yellow-100 dark:bg-yellow-400/20 text-yellow-800 dark:text-yellow-300" :
+                                            answer === 'pending' ? "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-400" :
+                                            answer === 'non_conforming' ? "bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400" :
+                                            "bg-[#e2e5de] dark:bg-slate-500/20 text-[#4a5142] dark:text-slate-300"
                                           )}>
-                                            {answer === 'ok' ? '✓ OK' : '✗ PENDENTE'}
+                                            {answer === 'ok' ? '✓ OK' :
+                                             answer === 'attention' ? '! ATENÇÃO' :
+                                             answer === 'pending' ? '⏱ PENDENTE' :
+                                             answer === 'non_conforming' ? '✗ NÃO CONFORME' :
+                                             '— N/A'}
                                           </span>
                                         </div>
                                       )}
@@ -1493,12 +1549,12 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
 
                     {/* PARECER FINAL DA INSPEÇÃO */}
                     {editingOrder && (
-                      <div className="bg-[#1c1d1e] border border-[#444932] rounded-2xl p-5 mt-6 space-y-4">
-                        <div className="flex items-center gap-2 border-b border-[#444932] pb-3">
-                          <ShieldCheck className="text-[#caf300]" size={18} />
+                      <div className="bg-[#f8f9f7] dark:bg-[#1c1d1e] border border-[#d4d8cd] dark:border-[#444932] rounded-2xl p-5 mt-6 space-y-4">
+                        <div className="flex items-center gap-2 border-b border-[#d4d8cd] dark:border-[#444932] pb-3">
+                          <ShieldCheck className="text-[#4d6600] dark:text-[#caf300]" size={18} />
                           <div>
-                            <h4 className="text-xs font-black text-white uppercase tracking-wider">PARECER FINAL DA INSPEÇÃO</h4>
-                            <p className="text-[9px] text-[#c5c9ac] uppercase tracking-wider mt-0.5">Definição obrigatória para laudo preventivo</p>
+                            <h4 className="text-xs font-black text-[#141714] dark:text-white uppercase tracking-wider">PARECER FINAL DA INSPEÇÃO</h4>
+                            <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-wider mt-0.5">Definição obrigatória para laudo preventivo</p>
                           </div>
                         </div>
 
@@ -1510,19 +1566,19 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                             className={clsx(
                               "flex items-start gap-4 p-4 rounded-xl text-left border transition-all cursor-pointer w-full focus:outline-none",
                               formData.preventive_opinion === 'LIBERADO'
-                                ? "bg-green-500/10 border-green-500 text-green-400 font-bold"
-                                : "bg-[#0c0f0f] border-[#444932] text-[#c5c9ac] hover:border-green-500/30"
+                                ? "bg-emerald-50 dark:bg-green-500/10 border-emerald-500 dark:border-green-500 text-emerald-700 dark:text-green-400 font-bold"
+                                : "bg-white dark:bg-[#0c0f0f] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-green-500/40"
                             )}
                           >
                             <div className={clsx(
                               "w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 shrink-0 transition-all",
-                              formData.preventive_opinion === 'LIBERADO' ? "border-green-400 bg-green-400" : "border-[#444932]"
+                              formData.preventive_opinion === 'LIBERADO' ? "border-emerald-600 dark:border-green-400 bg-emerald-600 dark:bg-green-400" : "border-[#9ca391] dark:border-[#444932]"
                             )}>
-                              {formData.preventive_opinion === 'LIBERADO' && <div className="w-1.5 h-1.5 rounded-full bg-black" />}
+                              {formData.preventive_opinion === 'LIBERADO' && <div className="w-1.5 h-1.5 rounded-full bg-white dark:bg-black" />}
                             </div>
                             <div className="flex-1">
-                              <p className="text-xs font-black tracking-wider text-white">LIBERADO</p>
-                              <p className="text-[10px] text-[#c5c9ac] mt-1 leading-relaxed">
+                              <p className="text-xs font-black tracking-wider text-[#141714] dark:text-white">LIBERADO</p>
+                              <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-1 leading-relaxed">
                                 O equipamento está em perfeitas condições de uso.
                               </p>
                             </div>
@@ -1535,19 +1591,19 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                             className={clsx(
                               "flex items-start gap-4 p-4 rounded-xl text-left border transition-all cursor-pointer w-full focus:outline-none",
                               formData.preventive_opinion === 'BLOQUEADO'
-                                ? "bg-red-500/10 border-red-500 text-red-500 font-bold"
-                                : "bg-[#0c0f0f] border-[#444932] text-[#c5c9ac] hover:border-red-500/30"
+                                ? "bg-red-50 dark:bg-red-500/10 border-red-500 text-red-700 dark:text-red-500 font-bold"
+                                : "bg-white dark:bg-[#0c0f0f] border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-red-500/40"
                             )}
                           >
                             <div className={clsx(
                               "w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 shrink-0 transition-all",
-                              formData.preventive_opinion === 'BLOQUEADO' ? "border-red-500 bg-red-500" : "border-[#444932]"
+                              formData.preventive_opinion === 'BLOQUEADO' ? "border-red-600 dark:border-red-500 bg-red-600 dark:bg-red-500" : "border-[#9ca391] dark:border-[#444932]"
                             )}>
-                              {formData.preventive_opinion === 'BLOQUEADO' && <div className="w-1.5 h-1.5 rounded-full bg-black" />}
+                              {formData.preventive_opinion === 'BLOQUEADO' && <div className="w-1.5 h-1.5 rounded-full bg-white dark:bg-black" />}
                             </div>
                             <div className="flex-1">
-                              <p className="text-xs font-black tracking-wider text-white">BLOQUEADO</p>
-                              <p className="text-[10px] text-[#c5c9ac] mt-1 leading-relaxed">
+                              <p className="text-xs font-black tracking-wider text-[#141714] dark:text-white">BLOQUEADO</p>
+                              <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-1 leading-relaxed">
                                 Foram encontradas não conformidades graves. O equipamento deve ser encaminhado para manutenção e não pode ser operado.
                               </p>
                             </div>
@@ -1558,15 +1614,15 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
 
                      {/* Add item (Admin only) */}
                      {isAdmin && !isReadOnly && (
-                       <div className="border-t border-[#444932] pt-4 space-y-3">
-                         <p className="text-[10px] font-bold text-[#c5c9ac] uppercase tracking-widest">Adicionar Item ao Questionário</p>
+                       <div className="border-t border-[#d4d8cd] dark:border-[#444932] pt-4 space-y-3">
+                         <p className="text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest">Adicionar Item ao Questionário</p>
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                            <div>
-                             <label className="block text-[9px] font-bold text-[#c5c9ac] uppercase tracking-widest mb-1">Seção / Categoria</label>
+                             <label className="block text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest mb-1">Seção / Categoria</label>
                              <select
                                value={newItemPart}
                                onChange={(e) => setNewItemPart(e.target.value)}
-                               className="w-full bg-[#0c0f0f] border border-[#444932] text-xs text-white px-3 py-2.5 rounded-xl focus:border-[#7c3aed] outline-none"
+                               className="w-full bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs text-[#141714] dark:text-white px-3 py-2.5 rounded-xl focus:border-[#7c3aed] outline-none"
                              >
                                <option value="📷 Registro Fotográfico Inicial">📷 Registro Fotográfico Inicial</option>
                                <option value="🔍 Estrutura e Aspecto Visual">🔍 Estrutura e Aspecto Visual</option>
@@ -1576,7 +1632,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                              </select>
                            </div>
                            <div>
-                             <label className="block text-[9px] font-bold text-[#c5c9ac] uppercase tracking-widest mb-1">Pergunta / Descrição</label>
+                             <label className="block text-[9px] font-bold text-[#4a5142] dark:text-[#c5c9ac] uppercase tracking-widest mb-1">Pergunta / Descrição</label>
                              <div className="flex gap-2">
                                <input
                                  type="text"
@@ -1584,7 +1640,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                  onChange={(e) => setNewItemLabel(e.target.value)}
                                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addChecklistItem())}
                                  placeholder="Descrição do item de inspeção..."
-                                 className="flex-1 bg-[#0c0f0f] border border-[#444932] text-xs text-white px-4 py-2.5 rounded-xl focus:border-[#7c3aed] outline-none transition-all placeholder:text-[#444932]"
+                                 className="flex-1 bg-[#f8f9f7] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs text-[#141714] dark:text-white px-4 py-2.5 rounded-xl focus:border-[#7c3aed] outline-none transition-all placeholder:text-[#8f9378] dark:placeholder:text-[#444932]"
                                />
                                <button
                                  onClick={addChecklistItem}
@@ -1622,8 +1678,8 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                         className={clsx(
                           "flex items-center justify-center gap-3 w-full py-4 border-2 border-dashed rounded-2xl cursor-pointer transition-all",
                           uploadingPhoto
-                            ? "border-[#caf300]/50 text-[#caf300]"
-                            : "border-[#444932] text-[#c5c9ac] hover:border-[#caf300]/50 hover:text-[#caf300]"
+                            ? "border-[#4d6600]/50 dark:border-[#caf300]/50 text-[#4d6600] dark:text-[#caf300]"
+                            : "border-[#d4d8cd] dark:border-[#444932] text-[#4a5142] dark:text-[#c5c9ac] hover:border-[#4d6600]/50 dark:hover:border-[#caf300]/50 hover:text-[#4d6600] dark:hover:text-[#caf300]"
                         )}
                       >
                         {uploadingPhoto ? (
@@ -1636,14 +1692,14 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                   )}
 
                   {photos.length === 0 ? (
-                    <div className="text-center py-12 opacity-40">
+                    <div className="text-center py-12 opacity-50 dark:opacity-40 text-[#4a5142] dark:text-[#c5c9ac]">
                       <ImageIcon size={36} className="mx-auto mb-3" />
                       <p className="text-xs font-bold uppercase tracking-widest">Nenhuma foto ainda</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                       {photos.map(photo => (
-                        <div key={photo.id} className="relative group rounded-xl overflow-hidden aspect-square bg-[#0c0f0f] border border-[#444932]">
+                        <div key={photo.id} className="relative group rounded-xl overflow-hidden aspect-square bg-[#f4f5f2] dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932]">
                           <img
                             src={photo.photo_url}
                             alt="Foto do serviço"
@@ -1675,31 +1731,31 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                   
                   {/* Title & Desc */}
                   <div>
-                    <h4 className="text-sm font-black text-white uppercase tracking-tight flex items-center gap-2">
-                      <ClipboardList size={16} className="text-[#caf300]" />
+                    <h4 className="text-sm font-black text-[#141714] dark:text-white uppercase tracking-tight flex items-center gap-2">
+                      <ClipboardList size={16} className="text-[#4d6600] dark:text-[#caf300]" />
                       Peças Usadas nesta Ordem de Serviço
                     </h4>
-                    <p className="text-[10px] text-[#c5c9ac] mt-0.5 uppercase font-['JetBrains_Mono']">
+                    <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5 uppercase font-['JetBrains_Mono']">
                       Nesta aba você lança as peças consumidas que reduzem saldo físico em tempo real
                     </p>
                   </div>
 
                   {/* Add Part Form */}
                   {!isReadOnly && (
-                    <div className="p-4 bg-black/30 border border-[#444932] rounded-xl space-y-4">
-                      <span className="text-[10px] font-extrabold text-[#caf300] tracking-widest uppercase font-['JetBrains_Mono'] block">
+                    <div className="p-4 bg-[#f8f9f7] dark:bg-black/30 border border-[#d4d8cd] dark:border-[#444932] rounded-xl space-y-4">
+                      <span className="text-[10px] font-extrabold text-[#4d6600] dark:text-[#caf300] tracking-widest uppercase font-['JetBrains_Mono'] block">
                         Adicionar Peça Consumida
                       </span>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="md:col-span-2">
-                          <label className="block text-[9px] font-black uppercase text-[#c5c9ac] tracking-wider mb-1.5 font-['JetBrains_Mono']">
+                          <label className="block text-[9px] font-black uppercase text-[#4a5142] dark:text-[#c5c9ac] tracking-wider mb-1.5 font-['JetBrains_Mono']">
                             Selecionar Peça em Estoque
                           </label>
                           <select
                             value={selectedPartId}
                             onChange={(e) => setSelectedPartId(e.target.value)}
-                            className="w-full bg-[#0c0f0f] border border-[#444932] text-xs font-bold text-white rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none focus:border-[#caf300]"
+                            className="w-full bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] text-xs font-bold text-[#141714] dark:text-white rounded-xl px-3 py-2 uppercase font-['JetBrains_Mono'] outline-none focus:border-[#4d6600] dark:focus:border-[#caf300]"
                           >
                             <option value="">Selecione a Peça...</option>
                             {inventoryItems.map(item => (
@@ -1711,7 +1767,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-black uppercase text-[#c5c9ac] tracking-wider mb-1.5 font-['JetBrains_Mono']">
+                          <label className="block text-[9px] font-black uppercase text-[#4a5142] dark:text-[#c5c9ac] tracking-wider mb-1.5 font-['JetBrains_Mono']">
                             Quantidade Utilizada
                           </label>
                           <div className="flex gap-2">
@@ -1729,7 +1785,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                   setPartQty(isNaN(parsed) || parsed < 1 ? '' : parsed);
                                 }
                               }}
-                              className="w-full bg-[#0c0f0f] border border-[#444932] rounded-xl px-3 py-1.5 text-xs text-white focus:border-[#caf300] outline-none font-bold placeholder:text-gray-600"
+                              className="w-full bg-white dark:bg-[#0c0f0f] border border-[#d4d8cd] dark:border-[#444932] rounded-xl px-3 py-1.5 text-xs text-[#141714] dark:text-white focus:border-[#4d6600] dark:focus:border-[#caf300] outline-none font-bold placeholder:text-[#8f9378] dark:placeholder:text-gray-600"
                             />
                             <button
                               type="button"
@@ -1747,26 +1803,26 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                   )}
 
                   {/* Used Parts List */}
-                  <div className="border border-[#444932] rounded-xl overflow-hidden bg-[#161818]">
-                    <div className="p-3 bg-[#1e2020] border-b border-[#444932] flex justify-between items-center text-[10px] font-black uppercase tracking-widest font-['JetBrains_Mono'] text-[#c5c9ac]">
+                  <div className="border border-[#d4d8cd] dark:border-[#444932] rounded-xl overflow-hidden bg-white dark:bg-[#161818]">
+                    <div className="p-3 bg-[#eaede7] dark:bg-[#1e2020] border-b border-[#d4d8cd] dark:border-[#444932] flex justify-between items-center text-[10px] font-black uppercase tracking-widest font-['JetBrains_Mono'] text-[#4a5142] dark:text-[#c5c9ac]">
                       <span>Listagem de consumo para esta OS</span>
-                      <span className="text-[#caf300]">Total itens: {usedParts.length}</span>
+                      <span className="text-[#4d6600] dark:text-[#caf300]">Total itens: {usedParts.length}</span>
                     </div>
 
                     {loadingParts && usedParts.length === 0 ? (
-                      <div className="p-8 text-center text-xs text-[#c5c9ac] flex items-center justify-center gap-2 font-['JetBrains_Mono'] uppercase">
-                        <Loader2 className="animate-spin text-[#caf300]" size={14} />
+                      <div className="p-8 text-center text-xs text-[#4a5142] dark:text-[#c5c9ac] flex items-center justify-center gap-2 font-['JetBrains_Mono'] uppercase">
+                        <Loader2 className="animate-spin text-[#4d6600] dark:text-[#caf300]" size={14} />
                         carregando peças...
                       </div>
                     ) : usedParts.length === 0 ? (
-                      <div className="p-8 text-center text-xs text-[#c5c9ac] font-['JetBrains_Mono'] uppercase">
+                      <div className="p-8 text-center text-xs text-[#4a5142] dark:text-[#c5c9ac] font-['JetBrains_Mono'] uppercase">
                         Nenhuma peça lançada para este serviço.
                       </div>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs font-['JetBrains_Mono']">
                           <thead>
-                            <tr className="bg-black/20 text-[#c5c9ac] text-[9px] uppercase font-bold tracking-widest border-b border-[#444932]">
+                            <tr className="bg-[#e2e5de] dark:bg-black/20 text-[#4a5142] dark:text-[#c5c9ac] text-[9px] uppercase font-bold tracking-widest border-b border-[#d4d8cd] dark:border-[#444932]">
                               <th className="px-4 py-2.5">Código / Descrição da Peça</th>
                               <th className="px-4 py-2.5 text-center">Quantidade</th>
                               <th className="px-4 py-2.5 text-right">Preço Unit.</th>
@@ -1774,21 +1830,21 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                               {!isReadOnly && <th className="px-4 py-2.5 text-right">Ações</th>}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#444932]/60">
+                          <tbody className="divide-y divide-[#d4d8cd] dark:divide-[#444932]/60">
                             {usedParts.map((part) => {
                               const sub = part.quantity * (part.unit_price || 0);
                               return (
-                                <tr key={part.id} className="hover:bg-black/10">
-                                  <td className="px-4 py-3 uppercase text-white font-medium">{part.part_name}</td>
+                                <tr key={part.id} className="hover:bg-[#f1f3ef] dark:hover:bg-black/10">
+                                  <td className="px-4 py-3 uppercase text-[#141714] dark:text-white font-medium">{part.part_name}</td>
                                   <td className="px-4 py-3 text-center">
-                                    <span className="bg-emerald-950/80 text-emerald-300 font-extrabold px-2 py-0.5 rounded border border-emerald-900/40">
+                                    <span className="bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 font-extrabold px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-900/40">
                                       {part.quantity} U
                                     </span>
                                   </td>
-                                  <td className="px-4 py-3 text-right text-gray-300">
+                                  <td className="px-4 py-3 text-right text-[#4a5142] dark:text-gray-300">
                                     R$ {(part.unit_price || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                   </td>
-                                  <td className="px-4 py-3 text-right text-[#caf300] font-black">
+                                  <td className="px-4 py-3 text-right text-[#4d6600] dark:text-[#caf300] font-black">
                                     R$ {sub.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                   </td>
                                   {!isReadOnly && (
@@ -1796,7 +1852,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                                       <button
                                         type="button"
                                         onClick={() => handleRemovePart(part)}
-                                        className="text-[#ffb4ab] hover:text-red-500 bg-red-950/20 border border-red-900/30 font-bold px-2 py-1 rounded hover:scale-105 transition-all text-[10px]"
+                                        className="text-red-700 dark:text-[#ffb4ab] hover:text-red-800 dark:hover:text-red-500 bg-red-50 dark:bg-red-950/20 border border-red-300 dark:border-red-900/30 font-bold px-2 py-1 rounded hover:scale-105 transition-all text-[10px]"
                                       >
                                         REMOVER / DEVOLVER
                                       </button>
@@ -1819,17 +1875,18 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                 <div className="p-4 md:p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-sm font-black text-white uppercase tracking-tight">Assinatura do Cliente</h4>
-                      <p className="text-[10px] text-[#c5c9ac] mt-0.5">Assine com o dedo na área abaixo</p>
+                      <h4 className="text-sm font-black text-[#141714] dark:text-white uppercase tracking-tight">Assinatura do Cliente</h4>
+                      <p className="text-[10px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5">Assine com o dedo na área abaixo</p>
                     </div>
                     {hasSavedSignature && (
-                      <span className="px-3 py-1 text-[9px] font-black bg-green-500/20 text-green-400 rounded-lg uppercase tracking-widest flex items-center gap-1">
+                      <span className="px-3 py-1 text-[9px] font-black bg-emerald-50 dark:bg-green-500/20 text-emerald-700 dark:text-green-400 border border-emerald-300 dark:border-transparent rounded-lg uppercase tracking-widest flex items-center gap-1">
                         <CheckCircle2 size={10} /> SALVA
                       </span>
                     )}
                   </div>
 
-                  <div className="relative bg-[#0c0f0f] border-2 border-[#444932] rounded-2xl overflow-hidden" style={{ touchAction: 'none' }}>
+                  {/* Mantém fundo escuro no canvas porque o traço salvo/desenhado utiliza tinta #caf300 */}
+                  <div className="relative bg-[#141714] dark:bg-[#0c0f0f] border-2 border-[#d4d8cd] dark:border-[#444932] rounded-2xl overflow-hidden" style={{ touchAction: 'none' }}>
                     <canvas
                       ref={canvasRef}
                       width={600}
@@ -1846,7 +1903,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                     />
                     {!isDrawing && !hasSavedSignature && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <p className="text-[#444932] text-sm font-bold uppercase tracking-widest">Assine aqui</p>
+                        <p className="text-[#8f9378] dark:text-[#444932] text-sm font-bold uppercase tracking-widest">Assine aqui</p>
                       </div>
                     )}
                   </div>
@@ -1855,7 +1912,7 @@ export function ServiceOrderModal({ isOpen, onClose, onSuccess, editingOrder, on
                     <div className="flex gap-3">
                       <button
                         onClick={clearSignature}
-                        className="flex items-center gap-2 px-4 py-2.5 border border-[#444932] rounded-xl text-[10px] font-bold text-[#c5c9ac] hover:text-white hover:bg-[#282a2b] transition-all uppercase tracking-widest"
+                        className="flex items-center gap-2 px-4 py-2.5 border border-[#d4d8cd] dark:border-[#444932] rounded-xl text-[10px] font-bold text-[#4a5142] dark:text-[#c5c9ac] hover:text-[#141714] dark:hover:text-white hover:bg-[#eaede7] dark:hover:bg-[#282a2b] transition-all uppercase tracking-widest"
                       >
                         <RotateCcw size={13} /> LIMPAR
                       </button>
@@ -1887,8 +1944,8 @@ function TimelineItem({ icon, label, value, sub, color }: { icon: React.ReactNod
       <div className={clsx("mt-0.5 shrink-0", color)}>{icon}</div>
       <div>
         <p className={clsx("text-[9px] font-black uppercase tracking-widest", color)}>{label}</p>
-        <p className="text-xs font-bold text-white">{value}</p>
-        {sub && <p className="text-[9px] text-[#c5c9ac] mt-0.5">{sub}</p>}
+        <p className="text-xs font-bold text-[#141714] dark:text-white">{value}</p>
+        {sub && <p className="text-[9px] text-[#4a5142] dark:text-[#c5c9ac] mt-0.5">{sub}</p>}
       </div>
     </div>
   );

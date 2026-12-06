@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { EmailLog } from '../types';
+import { EmailLog, ChecklistAnswerValue } from '../types';
 
 export async function sendFinishedOSReport(orderId: string): Promise<{ success: boolean; data?: EmailLog; error?: string }> {
   try {
@@ -31,7 +31,7 @@ export async function sendFinishedOSReport(orderId: string): Promise<{ success: 
       .eq('service_order_id', orderId);
 
     // 5. Fetch Checklist Answers & Items (for preventive)
-    let checklistDetails: { label: string; answer: 'ok' | 'pending' }[] = [];
+    let checklistDetails: { label: string; answer: ChecklistAnswerValue }[] = [];
     if (os.is_preventive) {
       const [{ data: answers }, { data: items }] = await Promise.all([
         supabase.from('preventive_checklist_answers').select('*').eq('service_order_id', orderId),
@@ -94,10 +94,17 @@ export async function sendFinishedOSReport(orderId: string): Promise<{ success: 
             </thead>
             <tbody>
               ${checklistDetails.map(item => {
-                const isOk = item.answer === 'ok';
-                const statusLabel = isOk ? '✓ CONFORME' : '✗ PENDENTE';
-                const statusBg = isOk ? '#dcfce7' : '#fee2e2';
-                const statusColor = isOk ? '#15803d' : '#b91c1c';
+                const statusMap: Record<ChecklistAnswerValue, { label: string; bg: string; color: string }> = {
+                  ok: { label: '✓ OK', bg: '#dcfce7', color: '#15803d' },
+                  attention: { label: '! ATENÇÃO', bg: '#fef9c3', color: '#a16207' },
+                  pending: { label: '⏱ PENDENTE', bg: '#ffedd5', color: '#c2410c' },
+                  non_conforming: { label: '✗ NÃO CONFORME', bg: '#fee2e2', color: '#b91c1c' },
+                  na: { label: '— N/A', bg: '#f1f5f9', color: '#475569' },
+                };
+                const style = statusMap[item.answer] || statusMap.pending;
+                const statusLabel = style.label;
+                const statusBg = style.bg;
+                const statusColor = style.color;
                 return `
                   <tr style="border-bottom: 1px solid #f1f5f9;">
                     <td style="padding: 10px 16px; color: #334155;">${item.label}</td>

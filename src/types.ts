@@ -130,11 +130,13 @@ export interface ChecklistItem {
   created_at: string;
 }
 
+export type ChecklistAnswerValue = 'ok' | 'attention' | 'pending' | 'non_conforming' | 'na';
+
 export interface ChecklistAnswer {
   id: string;
   service_order_id: string;
   item_id: string;
-  answer: 'ok' | 'pending';
+  answer: ChecklistAnswerValue;
   answered_by: string | null;
   answered_at: string;
 }
@@ -210,4 +212,87 @@ export interface Supplier {
   created_at: string;
 }
 
-// forced sync
+
+export type NFeStatus = 'AUTORIZADA' | 'PROCESSANDO' | 'CANCELADA' | 'REJEITADA';
+
+export interface NFeItem {
+  id: string;
+  code: string;
+  description: string;
+  ncm: string;
+  cfop: string;
+  unit: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  csosn: string;
+  icms_rate: number;
+}
+
+export interface NFeEmission {
+  id: string;
+  nfe_number: number;
+  series: number;
+  nature_operation: string;
+  cfop: string;
+  access_key: string;
+  status: NFeStatus;
+  protocol: string;
+  issued_at: string;
+  emitter_name: string;
+  emitter_cnpj: string;
+  emitter_ie: string;
+  emitter_city: string;
+  emitter_uf: string;
+  emitter_address: string;
+  customer_id: string;
+  customer_name: string;
+  customer_tax_id: string;
+  customer_ie?: string;
+  customer_address?: string;
+  customer_city?: string;
+  customer_state?: string;
+  customer_cep?: string;
+  source_type?: 'manual' | 'service_order' | 'rental';
+  source_id?: string;
+  items: NFeItem[];
+  total_products: number;
+  freight_value: number;
+  discount_value: number;
+  total_nfe: number;
+  icms_base: number;
+  icms_value: number;
+  transport_modality: '0' | '1' | '2' | '9';
+  transport_carrier_name?: string;
+  transport_vehicle_plate?: string;
+  transport_vehicle_uf?: string;
+  transport_volume_qty?: number;
+  transport_volume_species?: string;
+  transport_weight_gross?: number;
+  transport_weight_net?: number;
+  additional_info: string;
+  xml_content?: string;
+  cancelled_at?: string;
+  cancel_reason?: string;
+  created_at: string;
+}
+
+export interface FiscalEmitterConfig {
+  corporate_name: string;
+  trade_name: string;
+  cnpj: string;
+  state_registration: string;
+  municipal_registration?: string;
+  tax_regime: '1' | '2' | '3'; // 1: Simples Nacional, 2: Simples Excesso, 3: Regime Normal
+  street: string;
+  number: string;
+  complement?: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  cep: string;
+  environment: 'homologation' | 'production';
+  next_nfe_number: number;
+  series: number;
+  api_gateway_key?: string;
+}
